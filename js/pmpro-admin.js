@@ -2041,3 +2041,53 @@ jQuery( function ( $ ) {
 	$( document ).on( 'change input', 'input, select, textarea', pmproApplyDepends );
 	pmproApplyDepends();
 } );
+
+/**
+ * Copy-to-clipboard buttons output by pmpro_get_copy_button().
+ */
+jQuery( function ( $ ) {
+	// The Clipboard API is only available in secure contexts (HTTPS or localhost).
+	function pmproCopyWithTextarea( text, button ) {
+		var textarea = document.createElement( 'textarea' );
+		var copied = false;
+		textarea.value = text;
+		textarea.setAttribute( 'readonly', '' );
+		textarea.style.position = 'fixed';
+		textarea.style.opacity = '0';
+		document.body.appendChild( textarea );
+		textarea.select();
+		try {
+			copied = document.execCommand( 'copy' );
+		} catch ( e ) {
+			copied = false;
+		}
+		document.body.removeChild( textarea );
+		button.focus();
+		return copied ? Promise.resolve() : Promise.reject();
+	}
+
+	$( document ).on( 'click', '.pmpro_copy_button', function () {
+		var button = this;
+		var text = button.getAttribute( 'data-pmpro-copy' );
+		var copy;
+
+		if ( navigator.clipboard && window.isSecureContext ) {
+			copy = navigator.clipboard.writeText( text ).catch( function () {
+				return pmproCopyWithTextarea( text, button );
+			} );
+		} else {
+			copy = pmproCopyWithTextarea( text, button );
+		}
+
+		copy.then( function () {
+			button.classList.add( 'is-copied' );
+			wp.a11y.speak( pmpro.copy_success_text );
+			clearTimeout( button.pmproCopyTimer );
+			button.pmproCopyTimer = setTimeout( function () {
+				button.classList.remove( 'is-copied' );
+			}, 2000 );
+		}, function () {
+			wp.a11y.speak( pmpro.copy_failed_text, 'assertive' );
+		} );
+	} );
+} );
