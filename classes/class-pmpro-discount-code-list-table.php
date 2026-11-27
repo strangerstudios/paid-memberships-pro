@@ -414,6 +414,8 @@ class PMPro_Discount_Code_List_Table extends WP_List_Table {
 		?>
 		<strong><a title="<?php echo esc_attr( sprintf( __( 'Edit Code: %s', 'paid-memberships-pro' ), $item->id ) ); ?>" href="<?php echo esc_url( add_query_arg( array( 'page' => 'pmpro-discountcodes', 'edit' => $item->id ), admin_url('admin.php' ) ) ); ?>"><?php echo esc_html( $item->code ); ?></a></strong>
 		<?php
+			// translators: %s is the discount code.
+			echo pmpro_get_copy_button( $item->code, sprintf( __( 'Copy discount code %s', 'paid-memberships-pro' ), $item->code ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in pmpro_get_copy_button().
 			$rule_text = pmpro_get_discount_code_rule_text( $item );
 			if ( ! empty( $rule_text ) ) {
 				echo '<br /><span class="description">' . esc_html( $rule_text ) . '</span>';

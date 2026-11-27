@@ -1224,6 +1224,7 @@ class PMPro_Orders_List_Table extends WP_List_Table {
 
 		// Build our return variable.
 		$column_value = array();
+		$copy_buttons = array();
 
 		// If there is a payment transaction ID, add it to the return variable.
 		if ( ! empty( $item->payment_transaction_id ) ) {
@@ -1231,6 +1232,11 @@ class PMPro_Orders_List_Table extends WP_List_Table {
 				// translators: %s is the payment transaction ID.
 				__( 'Payment: %s', 'paid-memberships-pro' ),
 				esc_html( $item->payment_transaction_id )
+			);
+			$copy_buttons['payment_transaction_id'] = pmpro_get_copy_button(
+				$item->payment_transaction_id,
+				// translators: %s is the payment transaction ID.
+				sprintf( __( 'Copy payment transaction ID %s', 'paid-memberships-pro' ), $item->payment_transaction_id )
 			);
 		}
 
@@ -1242,6 +1248,11 @@ class PMPro_Orders_List_Table extends WP_List_Table {
 				__( 'Subscription: %s', 'paid-memberships-pro' ),
 				! empty( $subscription ) ? '<a title="' . esc_attr( sprintf( __( 'View subscription: %s', 'paid-memberships-pro' ), $item->subscription_transaction_id ) ) . '" href="' . esc_url( add_query_arg( array( 'page' => 'pmpro-subscriptions', 'id' => $subscription->get_id() ), admin_url('admin.php' ) ) ) . '">' . esc_html( $item->subscription_transaction_id ) . '</a>' : esc_html( $item->subscription_transaction_id )
 			);
+			$copy_buttons['subscription_transaction_id'] = pmpro_get_copy_button(
+				$item->subscription_transaction_id,
+				// translators: %s is the subscription transaction ID.
+				sprintf( __( 'Copy subscription ID %s', 'paid-memberships-pro' ), $item->subscription_transaction_id )
+			);
 		}
 
 		// If there is no transaction IDs, set $column_value to a dash.
@@ -1251,7 +1262,11 @@ class PMPro_Orders_List_Table extends WP_List_Table {
 
 		// Echo the data for this column.
 		foreach( $column_value as $key => $value ) {
-			echo '<p>' . wp_kses_post( $value ) . '</p>';
+			echo '<p>' . wp_kses_post( $value );
+			if ( ! empty( $copy_buttons[ $key ] ) ) {
+				echo $copy_buttons[ $key ]; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in pmpro_get_copy_button().
+			}
+			echo '</p>';
 		}
 	}
 
