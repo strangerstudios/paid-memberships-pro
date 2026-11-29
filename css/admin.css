@@ -1360,6 +1360,43 @@ td > .pmpro_tag {
 }
 
 /**
+ * Copy to Clipboard Button
+ */
+.wp-core-ui .button.pmpro_copy_button {
+	align-items: center;
+	display: inline-flex;
+	justify-content: center;
+	background: transparent;
+	border-color: transparent;
+	box-shadow: none;
+	color: #646970;
+	margin-inline-start: 4px;
+	padding: 0 4px;
+	vertical-align: middle;
+}
+
+.wp-core-ui .button.pmpro_copy_button:hover {
+	background: #f0f0f1;
+	border-color: transparent;
+	color: #1d2327;
+}
+
+.wp-core-ui .button.pmpro_copy_button:focus-visible {
+	border-color: var(--wp-admin-theme-color, #3858e9);
+	box-shadow: 0 0 0 var(--wp-admin-border-width-focus, 1.5px) var(--wp-admin-theme-color, #3858e9);
+	color: #1d2327;
+}
+
+.pmpro_copy_button .pmpro_copy_button-icon-check,
+.pmpro_copy_button.is-copied .pmpro_copy_button-icon-copy {
+	display: none;
+}
+
+.pmpro_copy_button.is-copied .pmpro_copy_button-icon-check {
+	display: block;
+}
+
+/**
  * Member Info Box
  */
 .pmpro_member-box {

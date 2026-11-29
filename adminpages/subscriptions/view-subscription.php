@@ -154,6 +154,7 @@ $sub_membership_level_id = $subscription->get_membership_level_id();
 					<li class="pmpro_list_item">
 						<span class="pmpro_list_item_label"><?php esc_html_e( 'Subscription ID', 'paid-memberships-pro' ); ?></span>
 						<code><?php echo esc_html( $subscription->get_subscription_transaction_id() ); ?></code>
+						<?php echo pmpro_get_copy_button( $subscription->get_subscription_transaction_id(), __( 'Copy subscription ID', 'paid-memberships-pro' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in pmpro_get_copy_button(). ?>
 					</li>
 				</ul>
 			</div> <!-- end pmpro_section_inside -->

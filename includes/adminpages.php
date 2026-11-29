@@ -771,3 +771,34 @@ function pmpro_users_action_links( $actions, $user ) {
 	return $actions;
 }
 add_filter( 'user_row_actions', 'pmpro_users_action_links', 10, 2 );
+
+/**
+ * Get the HTML for an accessible copy-to-clipboard button for use on PMPro admin screens.
+ *
+ * Place the button next to the visible value so it can still be selected by hand.
+ * The returned SVG markup is stripped by wp_kses_post(), so echo it directly.
+ *
+ * @since TBD
+ *
+ * @param string $value The text to copy.
+ * @param string $label The button's accessible name, such as "Copy discount code SAVE20". Default "Copy to clipboard".
+ * @return string Escaped button HTML.
+ */
+function pmpro_get_copy_button( $value, $label = '' ) {
+	if ( '' === (string) $value ) {
+		return '';
+	}
+
+	if ( empty( $label ) ) {
+		$label = __( 'Copy to clipboard', 'paid-memberships-pro' );
+	}
+
+	$svg_attrs = 'xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"';
+
+	return sprintf(
+		'<button type="button" class="button button-small pmpro_copy_button" data-pmpro-copy="%1$s"><svg class="feather feather-copy pmpro_copy_button-icon-copy" %3$s><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><svg class="feather feather-check pmpro_copy_button-icon-check" %3$s><polyline points="20 6 9 17 4 12"></polyline></svg><span class="screen-reader-text">%2$s</span></button>',
+		esc_attr( $value ),
+		esc_html( $label ),
+		$svg_attrs
+	);
+}
