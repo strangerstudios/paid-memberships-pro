@@ -275,3 +275,24 @@ function pmpro_default_option_pmpro_spamprotection( $default ) {
 	return '2';
 }
 add_filter( 'default_option_pmpro_spamprotection', 'pmpro_default_option_pmpro_spamprotection' );
+
+/**
+ * Mark the Member Notes user meta as protected.
+ *
+ * Member Notes are internal notes for admins. WordPress and other plugins
+ * check this before showing or editing a user's meta.
+ *
+ * @since TBD
+ *
+ * @param bool   $protected Whether the meta key is protected.
+ * @param string $meta_key  The meta key.
+ * @param string $meta_type The type of object the meta is for, such as post or user.
+ * @return bool
+ */
+function pmpro_is_protected_meta( $protected, $meta_key, $meta_type ) {
+	if ( 'user' === $meta_type && 'user_notes' === $meta_key ) {
+		return true;
+	}
+	return $protected;
+}
+add_filter( 'is_protected_meta', 'pmpro_is_protected_meta', 10, 3 );
