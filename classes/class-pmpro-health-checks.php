@@ -30,14 +30,23 @@ class PMPro_Health_Checks {
 	const RESULTS_OPTION = 'pmpro_health_check_results';
 
 	/**
-	 * Gateways that report every subscription payment and payment failure back to the site.
-	 * Subscriptions on other gateways are skipped by the renewals check to avoid false alarms.
+	 * Option that stores the IDs of the critical checks the site admin has already been emailed about.
+	 *
+	 * @since TBD
+	 *
+	 * @var string
+	 */
+	const ALERTED_OPTION = 'pmpro_health_check_alerted';
+
+	/**
+	 * Gateways that the renewals check has been tested with. They report every subscription payment
+	 * and payment failure back to the site. Subscriptions on other gateways are skipped to avoid false alarms.
 	 *
 	 * @since TBD
 	 *
 	 * @var string[]
 	 */
-	const RENEWAL_GATEWAYS = array( 'stripe', 'paypalexpress', 'paypalstandard', 'paypal' );
+	const RENEWAL_GATEWAYS = array( 'stripe' );
 
 	/**
 	 * Add hooks.
@@ -169,7 +178,7 @@ class PMPro_Health_Checks {
 		);
 		update_option( self::RESULTS_OPTION, $results );
 
-		self::maybe_send_alert( $previous, $results );
+		self::maybe_send_alert( $results );
 
 		return $results;
 	}
@@ -259,29 +268,43 @@ class PMPro_Health_Checks {
 	 * Email the site admin when a check becomes critical.
 	 *
 	 * A check that stays critical does not send another email. It sends again only if it
-	 * recovers and then fails again.
+	 * passes or drops to a warning and then fails again. A check that could not run, or that
+	 * is missing from the results, has not recovered: remote checks can fail to run for a while
+	 * and then report the same problem.
 	 *
 	 * @access private
 	 * @since TBD
 	 *
-	 * @param array|false $previous The results before this run.
-	 * @param array       $current  The results from this run.
+	 * @param array $results The results from this run.
 	 */
-	private static function maybe_send_alert( $previous, $current ) {
+	private static function maybe_send_alert( $results ) {
 		// A paused site is usually a staging copy. Don't email the real site's admin from it.
 		if ( pmpro_is_paused() ) {
 			return;
 		}
 
+		$saved_alerted = get_option( self::ALERTED_OPTION );
+		$saved_alerted = is_array( $saved_alerted ) ? $saved_alerted : array();
+
+		// Forget the checks that have recovered so that they send an email if they fail again.
+		$alerted = array();
+		foreach ( $saved_alerted as $id ) {
+			$status = isset( $results['checks'][ $id ]['status'] ) ? $results['checks'][ $id ]['status'] : '';
+			if ( 'pass' !== $status && 'warning' !== $status ) {
+				$alerted[] = $id;
+			}
+		}
+
 		$new_problems = array();
-		foreach ( $current['checks'] as $id => $result ) {
-			if ( 'critical' !== $result['status'] ) {
-				continue;
+		foreach ( $results['checks'] as $id => $result ) {
+			if ( 'critical' === $result['status'] && ! in_array( $id, $alerted, true ) ) {
+				$new_problems[ $id ] = $result;
+				$alerted[]           = $id;
 			}
-			if ( ! empty( $previous['checks'][ $id ]['status'] ) && 'critical' === $previous['checks'][ $id ]['status'] ) {
-				continue;
-			}
-			$new_problems[ $id ] = $result;
+		}
+
+		if ( $alerted !== $saved_alerted ) {
+			update_option( self::ALERTED_OPTION, $alerted, false );
 		}
 
 		if ( empty( $new_problems ) ) {
@@ -471,10 +494,10 @@ class PMPro_Health_Checks {
 				'title'        => __( 'Subscription payments are not being recorded', 'paid-memberships-pro' ),
 				'message'      => empty( $last_renewal )
 					/* translators: %d: Number of subscriptions. */
-					? sprintf( _n( '%d subscription payment came due, and this site has no record of whether it was paid. Your payment gateway\'s notifications (webhooks or IPN) are probably not reaching this site, so renewals, failed payments and cancellations are not being processed.', '%d subscription payments came due, and this site has no record of whether any of them were paid. Your payment gateway\'s notifications (webhooks or IPN) are probably not reaching this site, so renewals, failed payments and cancellations are not being processed.', count( $silent_since_last_renewal ), 'paid-memberships-pro' ), count( $silent_since_last_renewal ) )
+					? sprintf( _n( '%d subscription payment came due, and this site has no record of whether it was paid. Your payment gateway\'s webhook notifications are probably not reaching this site, so renewals, failed payments and cancellations are not being processed.', '%d subscription payments came due, and this site has no record of whether any of them were paid. Your payment gateway\'s webhook notifications are probably not reaching this site, so renewals, failed payments and cancellations are not being processed.', count( $silent_since_last_renewal ), 'paid-memberships-pro' ), count( $silent_since_last_renewal ) )
 					: sprintf(
 						/* translators: 1: Number of subscriptions, 2: Date of the last recorded renewal. */
-						_n( '%1$d subscription payment came due since the last renewal this site recorded on %2$s, and there is no record of whether it was paid. Your payment gateway\'s notifications (webhooks or IPN) have probably stopped reaching this site.', '%1$d subscription payments came due since the last renewal this site recorded on %2$s, and there is no record of whether any of them were paid. Your payment gateway\'s notifications (webhooks or IPN) have probably stopped reaching this site.', count( $silent_since_last_renewal ), 'paid-memberships-pro' ),
+						_n( '%1$d subscription payment came due since the last renewal this site recorded on %2$s, and there is no record of whether it was paid. Your payment gateway\'s webhook notifications have probably stopped reaching this site.', '%1$d subscription payments came due since the last renewal this site recorded on %2$s, and there is no record of whether any of them were paid. Your payment gateway\'s webhook notifications have probably stopped reaching this site.', count( $silent_since_last_renewal ), 'paid-memberships-pro' ),
 						count( $silent_since_last_renewal ),
 						date_i18n( get_option( 'date_format' ), strtotime( get_date_from_gmt( $last_renewal ) ) )
 					),
@@ -528,7 +551,8 @@ class PMPro_Health_Checks {
 			);
 		}
 
-		// The recurring tasks run every 15 minutes or more. If one is more than an hour late, the task runner has stopped.
+		// Tasks run late on sites that only run WP-Cron when someone visits, so being hours late is normal on a quiet site.
+		// Like Action Scheduler's own past-due notice, only report tasks that are more than a day late.
 		$overdue = $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Action Scheduler tables have no API for this query; the check needs current data.
 			$wpdb->prepare(
 				"SELECT COUNT(*) AS overdue, MIN( a.scheduled_date_gmt ) AS oldest
@@ -539,7 +563,7 @@ class PMPro_Health_Checks {
 					AND a.scheduled_date_gmt < %s",
 				'pmpro_recurring_tasks',
 				'pending',
-				gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS )
+				gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS )
 			)
 		);
 

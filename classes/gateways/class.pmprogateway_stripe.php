@@ -2287,8 +2287,9 @@ class PMProGateway_stripe extends PMProGateway {
 	/**
 	 * Check whether the webhook is set up and whether this site received the events Stripe sent.
 	 *
-	 * Uses the same "last sent" cache as the Webhook History on the payment settings page.
-	 * Makes one request for the webhook list and up to one request per event type.
+	 * Only events that Stripe sent more than 6 hours ago count as missed. Stripe retries a failed
+	 * delivery, so a newer event that hasn't arrived yet may only be delayed.
+	 * Makes requests for the webhook list and one request per event type.
 	 *
 	 * @access public
 	 * @since TBD
@@ -2335,26 +2336,21 @@ class PMProGateway_stripe extends PMProGateway {
 		// Ignore events sent before this site started tracking events individually.
 		$legacy_last_received = get_option( 'pmpro_stripe_last_webhook_received_' . $stripe->gateway_environment );
 		foreach ( self::webhook_events() as $event_type ) {
-			$cache_key = 'pmpro_stripe_last_webhook_sent_' . $stripe->gateway_environment . '_' . $event_type;
-			$last_sent = get_transient( $cache_key );
-			if ( false === $last_sent ) {
-				$query = array(
-					'limit'   => 1,
-					'created' => array( 'lt' => time() - 60 ), // Allow a minute for recent events to be processed.
-					'type'    => $event_type,
-				);
-				if ( ! empty( $legacy_last_received ) ) {
-					$query['created']['gt'] = strtotime( $legacy_last_received );
-				}
-				try {
-					$events    = Stripe\Event::all( $query );
-					$last_sent = empty( $events->data[0] ) ? '' : $events->data[0];
-				} catch ( \Throwable $th ) {
-					$last_sent = $th->getMessage();
-				} catch ( \Exception $e ) {
-					$last_sent = $e->getMessage();
-				}
-				set_transient( $cache_key, $last_sent, 5 * MINUTE_IN_SECONDS );
+			$query = array(
+				'limit'   => 1,
+				'created' => array( 'lt' => time() - 6 * HOUR_IN_SECONDS ),
+				'type'    => $event_type,
+			);
+			if ( ! empty( $legacy_last_received ) ) {
+				$query['created']['gt'] = strtotime( $legacy_last_received );
+			}
+			try {
+				$events    = Stripe\Event::all( $query );
+				$last_sent = empty( $events->data[0] ) ? '' : $events->data[0];
+			} catch ( \Throwable $th ) {
+				$last_sent = $th->getMessage();
+			} catch ( \Exception $e ) {
+				$last_sent = $e->getMessage();
 			}
 
 			// Skip event types Stripe hasn't sent and API errors for a single event type.
