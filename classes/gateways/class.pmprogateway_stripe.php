@@ -181,6 +181,7 @@ class PMProGateway_stripe extends PMProGateway {
 		add_action( 'admin_notices', array( 'PMProGateway_stripe', 'stripe_connect_deauthorize' ) );
 		add_action( 'admin_init', array( 'PMProGateway_stripe', 'stripe_connect_remove_local_connection' ) );
 		add_action( 'admin_notices', array( 'PMProGateway_stripe', 'stripe_connect_show_local_removal_notice' ) );
+		add_filter( 'removable_query_args', array( 'PMProGateway_stripe', 'stripe_connect_removable_query_args' ) );
 
 		// Connection test: run daily, run on demand from the payment settings page, and warn admins about failures.
 		add_action( 'pmpro_schedule_daily', array( 'PMProGateway_stripe', 'run_scheduled_connection_test' ) );
@@ -1755,6 +1756,19 @@ class PMProGateway_stripe extends PMProGateway {
 		}
 
 		printf( '<div class="%1$s"><p>%2$s</p></div>', esc_attr( $class ), esc_html( $message ) );
+	}
+
+	/**
+	 * Remove the local removal result from the address bar once the notice has been shown.
+	 *
+	 * @since TBD
+	 *
+	 * @param string[] $args Query args that WordPress removes from admin URLs.
+	 * @return string[]
+	 */
+	public static function stripe_connect_removable_query_args( $args ) {
+		$args[] = 'pmpro_stripe_connection_removed';
+		return $args;
 	}
 
 	/**
