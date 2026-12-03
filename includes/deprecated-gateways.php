@@ -1669,6 +1669,107 @@ function pmpro_deprecated_gateway_needs_payment_method_admin_notice() {
 add_action( 'admin_notices', 'pmpro_deprecated_gateway_needs_payment_method_admin_notice' );
 
 /**
+ * Show a notice on PMPro admin pages when the site uses a deprecated gateway
+ * and the Legacy Gateways Add On is not active.
+ *
+ * Paid Memberships Pro 4.0 removes the deprecated gateways from core. The
+ * notice offers to install or activate the Legacy Gateways Add On, which keeps
+ * them working, or to open the migration tool for each gateway.
+ *
+ * @since TBD
+ */
+function pmpro_deprecated_gateway_legacy_gateways_admin_notice() {
+	// The Legacy Gateways Add On is active.
+	if ( defined( 'PMPRO_LEGACY_GATEWAYS_VERSION' ) ) {
+		return;
+	}
+
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only: only decides which admin pages show the notice.
+	if ( empty( $_REQUEST['page'] ) || 0 !== strpos( sanitize_text_field( wp_unslash( $_REQUEST['page'] ) ), 'pmpro' ) ) {
+		return;
+	}
+
+	// No need for the notice inside the migration tool.
+	if ( ! empty( $_REQUEST['pmpro_deprecated_gateway_migration'] ) ) {
+		return;
+	}
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+	if ( ! current_user_can( 'pmpro_paymentsettings' ) ) {
+		return;
+	}
+
+	$gateways = array_values( array_intersect( pmpro_get_deprecated_gateways(), pmpro_get_undeprecated_gateways() ) );
+	if ( empty( $gateways ) ) {
+		return;
+	}
+
+	$gateway_names = array_map( 'pmpro_get_gateway_nicename', $gateways );
+
+	// Install or activate the Add On, if this user can.
+	$plugin_file = 'pmpro-legacy-gateways/pmpro-legacy-gateways.php';
+	$addon_url   = '';
+	$addon_label = '';
+	if ( file_exists( WP_PLUGIN_DIR . '/' . $plugin_file ) ) {
+		if ( current_user_can( 'activate_plugins' ) ) {
+			$addon_url   = wp_nonce_url( self_admin_url( 'plugins.php?action=activate&plugin=' . rawurlencode( $plugin_file ) ), 'activate-plugin_' . $plugin_file );
+			$addon_label = __( 'Activate the Legacy Gateways Add On', 'paid-memberships-pro' );
+		}
+	} elseif ( current_user_can( 'install_plugins' ) ) {
+		$addon_url   = wp_nonce_url( self_admin_url( 'update.php?action=install-plugin&plugin=pmpro-legacy-gateways' ), 'install-plugin_pmpro-legacy-gateways' );
+		$addon_label = __( 'Install the Legacy Gateways Add On', 'paid-memberships-pro' );
+	}
+	?>
+	<div class="notice notice-warning">
+		<p>
+			<strong>
+				<?php
+				printf(
+					// translators: %s is a list of gateway names.
+					esc_html( _n( 'Paid Memberships Pro 4.0 will remove the %s gateway.', 'Paid Memberships Pro 4.0 will remove the %s gateways.', count( $gateways ), 'paid-memberships-pro' ) ),
+					esc_html( wp_sprintf( '%l', $gateway_names ) )
+				);
+				?>
+			</strong>
+		</p>
+		<p>
+			<?php
+			echo esc_html( _n( 'To keep taking payments and processing renewals with this gateway after you update to 4.0, use the free Legacy Gateways Add On.', 'To keep taking payments and processing renewals with these gateways after you update to 4.0, use the free Legacy Gateways Add On.', count( $gateways ), 'paid-memberships-pro' ) );
+			echo ' ';
+			esc_html_e( 'You can also migrate your subscriptions to a supported gateway.', 'paid-memberships-pro' );
+			?>
+		</p>
+		<p>
+			<?php if ( ! empty( $addon_url ) ) { ?>
+				<a class="button button-primary" href="<?php echo esc_url( $addon_url ); ?>"><?php echo esc_html( $addon_label ); ?></a>
+			<?php } ?>
+			<?php
+			foreach ( $gateways as $key => $gateway ) {
+				$tool_url = add_query_arg(
+					array(
+						'page'                               => 'pmpro-paymentsettings',
+						'edit_gateway'                       => $gateway,
+						'pmpro_deprecated_gateway_migration' => 1,
+					),
+					admin_url( 'admin.php' )
+				);
+				?>
+				<a class="button" href="<?php echo esc_url( $tool_url ); ?>">
+					<?php
+					// translators: %s is the gateway name.
+					printf( esc_html__( 'Migrate Off %s', 'paid-memberships-pro' ), esc_html( $gateway_names[ $key ] ) );
+					?>
+				</a>
+				<?php
+			}
+			?>
+		</p>
+	</div>
+	<?php
+}
+add_action( 'admin_notices', 'pmpro_deprecated_gateway_legacy_gateways_admin_notice' );
+
+/**
  * Get the reasons the Stripe migration strategy cannot be offered right now.
  *
  * Credentials only: webhook detection and warnings live on the Stripe gateway
