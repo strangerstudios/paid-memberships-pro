@@ -12,9 +12,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * in one option. They are shown on the Memberships Dashboard, counted on the Memberships menu,
  * and added to WordPress Site Health. The site admin is emailed when a check first becomes critical.
  *
- * Checks that only query the database run whenever the results are more than an hour old.
- * Checks that contact another server (Stripe or a loopback request) only run from the hourly
- * scheduled task or when an admin clicks "Check again".
+ * Checks that only query the database run hourly, and when the dashboard loads with results more
+ * than an hour old. Checks that contact another server (Stripe or a loopback request) only run
+ * daily or when an admin clicks "Check again".
  *
  * @since TBD
  */
@@ -55,7 +55,8 @@ class PMPro_Health_Checks {
 	 * @since TBD
 	 */
 	public static function init() {
-		add_action( 'pmpro_schedule_hourly', array( __CLASS__, 'run_scheduled_checks' ) );
+		add_action( 'pmpro_schedule_hourly', array( __CLASS__, 'run_hourly_checks' ) );
+		add_action( 'pmpro_schedule_daily', array( __CLASS__, 'run_daily_checks' ), 20 ); // After the daily Stripe connection test.
 		add_action( 'admin_post_pmpro_run_health_checks', array( __CLASS__, 'handle_run_request' ) );
 		add_action( 'admin_menu', array( __CLASS__, 'add_menu_count' ), 99 );
 	}
@@ -136,7 +137,7 @@ class PMPro_Health_Checks {
 
 		foreach ( self::get_checks() as $id => $check ) {
 			if ( $check['remote'] && ! $include_remote ) {
-				// Keep the last result until the scheduled task or an admin runs this check again.
+				// Keep the last result until the daily task or an admin runs this check again.
 				if ( ! empty( $previous['checks'][ $id ] ) ) {
 					$checks[ $id ] = $previous['checks'][ $id ];
 				}
@@ -166,6 +167,7 @@ class PMPro_Health_Checks {
 					'items'        => array(),
 					'action_url'   => '',
 					'action_label' => '',
+					'upsell'       => false, // True if the action promotes a paid service. Not shown in Site Health.
 				),
 				$result,
 				array( 'checked' => $now )
@@ -232,12 +234,22 @@ class PMPro_Health_Checks {
 	}
 
 	/**
-	 * Run every check from the hourly scheduled task.
+	 * Run the checks that only query the database from the hourly scheduled task.
 	 *
 	 * @access public
 	 * @since TBD
 	 */
-	public static function run_scheduled_checks() {
+	public static function run_hourly_checks() {
+		self::run( false );
+	}
+
+	/**
+	 * Run every check, including those that contact another server, from the daily scheduled task.
+	 *
+	 * @access public
+	 * @since TBD
+	 */
+	public static function run_daily_checks() {
 		self::run( true );
 	}
 
@@ -880,8 +892,9 @@ class PMPro_Health_Checks {
 					'status'       => 'warning',
 					'title'        => __( 'No email delivery service detected', 'paid-memberships-pro' ),
 					'message'      => __( 'Emails are sent with your server\'s default mail function. Many hosts accept these emails and never deliver them, so they look sent here but don\'t reach members. An SMTP plugin or email service makes delivery reliable.', 'paid-memberships-pro' ),
-					'action_url'   => add_query_arg( array( 'page' => 'pmpro-emailsettings' ), admin_url( 'admin.php' ) ),
-					'action_label' => __( 'Review email settings', 'paid-memberships-pro' ),
+					'action_url'   => 'https://www.paidmembershipspro.com/documentation/hosting-docs/transactional-email/?utm_source=plugin&utm_medium=pmpro-dashboard&utm_campaign=documentation&utm_content=membership-health',
+					'action_label' => __( 'Email delivery with PMPro Max', 'paid-memberships-pro' ),
+					'upsell'       => true,
 				);
 			}
 		}
@@ -1095,8 +1108,9 @@ class PMPro_Health_Checks {
 			'warning'  => 'recommended',
 		);
 
+		// Site Health is a WordPress screen, so don't promote paid services there.
 		$actions = '';
-		if ( ! empty( $result['action_url'] ) && ! empty( $result['action_label'] ) ) {
+		if ( ! empty( $result['action_url'] ) && ! empty( $result['action_label'] ) && empty( $result['upsell'] ) ) {
 			$actions = '<p><a href="' . esc_url( $result['action_url'] ) . '">' . esc_html( $result['action_label'] ) . '</a></p>';
 		}
 
