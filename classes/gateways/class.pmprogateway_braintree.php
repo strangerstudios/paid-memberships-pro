@@ -955,7 +955,7 @@ use Braintree\WebhookNotification as Braintree_WebhookNotification;
 			}
 			catch (Exception $e)
 			{
-				$order->error = sprint( esc_html__("Error subscribing customer to plan with Braintree: %s (%s)", 'paid-memberships-pro' ), $e->getMessage(), get_class($e) );
+				$order->error = sprintf( esc_html__("Error subscribing customer to plan with Braintree: %s (%s)", 'paid-memberships-pro' ), $e->getMessage(), get_class($e) );
 				//return error
 				$order->shorterror = $order->error;
 				return false;
