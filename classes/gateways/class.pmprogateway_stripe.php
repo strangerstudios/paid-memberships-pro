@@ -3752,7 +3752,7 @@ class PMProGateway_stripe extends PMProGateway {
 											}
 										);
 										?>
-									<details class="pmpro_stripe_remove_connection">
+									<details id="pmpro_stripe_remove_connection_<?php echo esc_attr( $environment ); ?>" class="pmpro_stripe_remove_connection">
 										<summary class="button" style="list-style: none;"><?php esc_html_e( 'Remove connection from this site', 'paid-memberships-pro' ); ?></summary>
 										<div class="notice notice-warning inline">
 											<p><strong><?php esc_html_e( 'Remove the Stripe connection from this site?', 'paid-memberships-pro' ); ?></strong></p>
@@ -3776,6 +3776,26 @@ class PMProGateway_stripe extends PMProGateway {
 									<p class="description">
 										<?php esc_html_e( 'Removes the saved Stripe connection from this site only. You do not need to sign in to Stripe.', 'paid-memberships-pro' ); ?>
 									</p>
+									<script>
+										// Open this section and the remove panel when the URL names the panel, as links from the Connect server do.
+										jQuery( document ).ready( function( $ ) {
+											var id = <?php echo wp_json_encode( 'pmpro_stripe_remove_connection_' . $environment ); ?>;
+											if ( window.location.hash !== '#' + id ) {
+												return;
+											}
+											var panel = document.getElementById( id );
+											var section = $( panel ).closest( '.pmpro_section' );
+											if ( 'hidden' === section.attr( 'data-visibility' ) ) {
+												var button = section.find( 'button.pmpro_section-toggle-button' ).first();
+												section.children( '.pmpro_section_inside' ).show();
+												button.children( '.dashicons' ).removeClass( 'dashicons-arrow-down-alt2' ).addClass( 'dashicons-arrow-up-alt2' );
+												button.attr( 'aria-expanded', 'true' );
+												section.attr( 'data-visibility', 'shown' );
+											}
+											panel.open = true;
+											panel.scrollIntoView();
+										} );
+									</script>
 										<?php
 									}
 									?>
