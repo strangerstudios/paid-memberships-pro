@@ -179,8 +179,6 @@ class PMProGateway_stripe extends PMProGateway {
 		add_action( 'admin_init', array( 'PMProGateway_stripe', 'stripe_connect_save_options' ) );
 		add_action( 'admin_notices', array( 'PMProGateway_stripe', 'stripe_connect_show_errors' ) );
 		add_action( 'admin_notices', array( 'PMProGateway_stripe', 'stripe_connect_deauthorize' ) );
-		add_action( 'admin_init', array( 'PMProGateway_stripe', 'stripe_connect_remove_local_connection' ) );
-		add_action( 'admin_notices', array( 'PMProGateway_stripe', 'stripe_connect_show_local_removal_notice' ) );
 		add_filter( 'removable_query_args', array( 'PMProGateway_stripe', 'stripe_connect_removable_query_args' ) );
 
 		// Connection test: run daily, run on demand from the payment settings page, and warn admins about failures.
@@ -1595,7 +1593,7 @@ class PMProGateway_stripe extends PMProGateway {
 
 		// A live reconnect with a different Stripe account was refused by stripe_connect_save_options().
 		if ( empty( $pmpro_stripe_error ) && isset( $_GET['pmpro_stripe_connect_error'] ) && 'different_account' === $_GET['pmpro_stripe_connect_error'] && current_user_can( 'manage_options' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$pmpro_stripe_error = __( '<strong>Error:</strong> The Stripe account you just connected is not the account this site was already connected to, so the connection was left unchanged. Existing memberships are tied to the original account. To switch Stripe accounts anyway, use "Remove connection from this site" first. Existing orders and subscriptions will stay with the original account and will no longer sync with this site.', 'paid-memberships-pro' );
+			$pmpro_stripe_error = __( '<strong>Error:</strong> The Stripe account you just connected is not the account this site was already connected to, so the connection was left unchanged. Existing memberships are tied to the original account. To switch Stripe accounts, click Disconnect From Stripe and remove the connection from this site only.', 'paid-memberships-pro' );
 		}
 
 		if ( ! empty( $pmpro_stripe_error ) ) {
@@ -1650,12 +1648,14 @@ class PMProGateway_stripe extends PMProGateway {
 
 		}
 
-		// Only remove the local keys when the Connect server reports that the account was disconnected.
-		if ( 'true' !== $_REQUEST['pmpro_stripe_disconnected'] ) {
+		// 'true' is a full disconnect and 'local' removes the connection from this site only. Anything else keeps the keys.
+		if ( ! in_array( $_REQUEST['pmpro_stripe_disconnected'], array( 'true', 'local' ), true ) ) {
 			return false;
 		}
 
-		if ( $_REQUEST['pmpro_stripe_disconnected_environment'] === 'live' ) {
+		$environment = 'live' === $_REQUEST['pmpro_stripe_disconnected_environment'] ? 'live' : 'sandbox';
+
+		if ( 'live' === $environment ) {
 			// Delete live keys.
 			delete_option( 'pmpro_live_stripe_connect_user_id' );
 			delete_option( 'pmpro_live_stripe_connect_secretkey' );
@@ -1667,99 +1667,30 @@ class PMProGateway_stripe extends PMProGateway {
 			delete_option( 'pmpro_sandbox_stripe_connect_publishablekey' );
 		}
 
-		// The credentials changed, so the last connection test no longer applies.
-		self::clear_connection_test_results();
-	}
-
-	/**
-	 * Remove the Stripe Connect credentials for one environment from this site without contacting Stripe or the Connect server.
-	 *
-	 * The Stripe account stays connected to Paid Memberships Pro on Stripe's side.
-	 *
-	 * @since TBD
-	 */
-	public static function stripe_connect_remove_local_connection() {
-		// Only act on the POST from the remove connection form.
-		if ( empty( $_POST['pmpro_stripe_remove_connection'] ) ) {
-			return;
-		}
-
-		// Same capability as reconnecting in stripe_connect_save_options().
-		if ( ! current_user_can( 'manage_options' ) ) {
-			return;
-		}
-
-		$environment = sanitize_key( wp_unslash( $_POST['pmpro_stripe_remove_connection'] ) );
-		if ( ! in_array( $environment, array( 'live', 'sandbox' ), true ) ) {
-			return;
-		}
-
-		check_admin_referer( 'pmpro_stripe_remove_connection_' . $environment, 'pmpro_stripe_remove_connection_nonce' );
-
-		delete_option( 'pmpro_' . $environment . '_stripe_connect_user_id' );
-		delete_option( 'pmpro_' . $environment . '_stripe_connect_secretkey' );
-		delete_option( 'pmpro_' . $environment . '_stripe_connect_publishablekey' );
-
-		// The last connection test only covers the active environment.
+		// The last connection test only applies to the active environment.
 		if ( get_option( 'pmpro_gateway_environment' ) === $environment ) {
 			self::clear_connection_test_results();
 		}
-		delete_transient( 'pmpro_stripe_account_country' );
 
-		$redirect_url = add_query_arg(
-			array(
-				'page'                            => 'pmpro-paymentsettings',
-				'edit_gateway'                    => 'stripe',
-				'pmpro_stripe_connection_removed' => $environment,
-			),
-			admin_url( 'admin.php' )
-		);
-		wp_safe_redirect( $redirect_url );
-		exit;
-	}
-
-	/**
-	 * Show the result of removing the Stripe Connect credentials from this site.
-	 *
-	 * @since TBD
-	 */
-	public static function stripe_connect_show_local_removal_notice() {
-		if ( empty( $_GET['pmpro_stripe_connection_removed'] ) || empty( $_GET['page'] ) || 'pmpro-paymentsettings' !== $_GET['page'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			return;
-		}
-
-		if ( ! current_user_can( 'manage_options' ) ) {
-			return;
-		}
-
-		$environment = sanitize_key( wp_unslash( $_GET['pmpro_stripe_connection_removed'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( ! in_array( $environment, array( 'live', 'sandbox' ), true ) ) {
-			return;
-		}
-
-		// Credentials can still come from somewhere other than the options PMPro deleted, such as a pre_option_ filter.
-		if ( self::has_connect_credentials( $environment ) ) {
-			$class   = 'notice notice-warning pmpro-stripe-connect-message';
-			$message = 'live' === $environment
-				? __( 'The saved Stripe connection (live) was removed, but this site is still loading Stripe Connect credentials from another source, such as a filter or custom code. Remove them there to disconnect this site from Stripe.', 'paid-memberships-pro' )
-				: __( 'The saved Stripe connection (test) was removed, but this site is still loading Stripe Connect credentials from another source, such as a filter or custom code. Remove them there to disconnect this site from Stripe.', 'paid-memberships-pro' );
-		} else {
-			$class   = 'notice notice-success pmpro-stripe-connect-message';
-			$message = 'live' === $environment
-				? __( 'The Stripe connection (live) was removed from this site. Your Stripe account is still connected to Paid Memberships Pro on Stripe\'s side.', 'paid-memberships-pro' )
-				: __( 'The Stripe connection (test) was removed from this site. Your Stripe account is still connected to Paid Memberships Pro on Stripe\'s side.', 'paid-memberships-pro' );
-			if ( self::using_api_keys() ) {
-				$message .= ' ' . __( 'Payments continue with the Stripe API keys saved on this page.', 'paid-memberships-pro' );
-			} elseif ( get_option( 'pmpro_gateway_environment' ) === $environment ) {
-				$message .= ' ' . __( 'Reconnect the same Stripe account to resume payments and subscription syncing.', 'paid-memberships-pro' );
+		if ( 'local' === $_REQUEST['pmpro_stripe_disconnected'] ) {
+			// Credentials can still come from somewhere other than the options deleted above, such as a pre_option_ filter.
+			if ( self::has_connect_credentials( $environment ) ) {
+				$class   = 'notice notice-warning pmpro-stripe-connect-message';
+				$message = 'live' === $environment
+					? __( 'The saved Stripe connection (live) was removed, but custom code or a filter still supplies Stripe Connect credentials.', 'paid-memberships-pro' )
+					: __( 'The saved Stripe connection (test) was removed, but custom code or a filter still supplies Stripe Connect credentials.', 'paid-memberships-pro' );
+			} else {
+				$class   = 'notice notice-success pmpro-stripe-connect-message';
+				$message = 'live' === $environment
+					? __( 'The Stripe connection (live) was removed from this site.', 'paid-memberships-pro' )
+					: __( 'The Stripe connection (test) was removed from this site.', 'paid-memberships-pro' );
 			}
+			printf( '<div class="%1$s"><p>%2$s</p></div>', esc_attr( $class ), esc_html( $message ) );
 		}
-
-		printf( '<div class="%1$s"><p>%2$s</p></div>', esc_attr( $class ), esc_html( $message ) );
 	}
 
 	/**
-	 * Remove the local removal result from the address bar once the notice has been shown.
+	 * Remove the disconnect return args from the address bar so a reload or Save Settings does not repeat them.
 	 *
 	 * @since TBD
 	 *
@@ -1767,34 +1698,7 @@ class PMProGateway_stripe extends PMProGateway {
 	 * @return string[]
 	 */
 	public static function stripe_connect_removable_query_args( $args ) {
-		$args[] = 'pmpro_stripe_connection_removed';
-		return $args;
-	}
-
-	/**
-	 * Print the form that removes the Stripe Connect credentials for an environment.
-	 *
-	 * Printed in the admin footer so that it is not nested inside the payment settings form.
-	 *
-	 * @since TBD
-	 *
-	 * @param string $environment The gateway environment, 'live' or 'sandbox'.
-	 */
-	public static function show_remove_connection_form( $environment ) {
-		$environment = 'live' === $environment ? 'live' : 'sandbox';
-		$form_action = add_query_arg(
-			array(
-				'page'         => 'pmpro-paymentsettings',
-				'edit_gateway' => 'stripe',
-			),
-			admin_url( 'admin.php' )
-		);
-		?>
-		<form id="pmpro_stripe_remove_connection_form_<?php echo esc_attr( $environment ); ?>" method="post" action="<?php echo esc_url( $form_action ); ?>" style="display: none;">
-			<input type="hidden" name="pmpro_stripe_remove_connection" value="<?php echo esc_attr( $environment ); ?>" />
-			<input type="hidden" name="pmpro_stripe_remove_connection_nonce" value="<?php echo esc_attr( wp_create_nonce( 'pmpro_stripe_remove_connection_' . $environment ) ); ?>" />
-		</form>
-		<?php
+		return array_merge( $args, array( 'pmpro_stripe_disconnected', 'pmpro_stripe_disconnected_environment', 'pmpro_stripe_connect_deauthorize_nonce', 'stripe_user_id' ) );
 	}
 
 	/**
@@ -2600,8 +2504,7 @@ class PMProGateway_stripe extends PMProGateway {
 			'gateway_environment' => 'live' === $environment ? 'live' : 'test', // The Connect server uses 'test' instead of 'sandbox'.
 		);
 		if ( 'disconnect' === $action ) {
-			$connect_args['stripe_user_id']                            = get_option( 'pmpro_' . $environment . '_stripe_connect_user_id' );
-			$connect_args['local_disconnect']                          = 1; // This site can remove its connection without the Connect server.
+			$connect_args['stripe_user_id'] = get_option( 'pmpro_' . $environment . '_stripe_connect_user_id' );
 			$return_url_args['pmpro_stripe_connect_deauthorize_nonce'] = wp_create_nonce( 'pmpro_stripe_connect_deauthorize_nonce' );
 		} else {
 			$return_url_args['pmpro_stripe_connect_nonce'] = wp_create_nonce( 'pmpro_stripe_connect_nonce' );
@@ -3728,7 +3631,7 @@ class PMProGateway_stripe extends PMProGateway {
 									<div class="notice notice-large notice-warning inline">
 										<p class="pmpro_stripe_webhook_notice">
 											<strong><?php esc_html_e( 'Your site is using API keys to authenticate with Stripe.', 'paid-memberships-pro' ); ?></strong><br />
-											<?php esc_html_e( 'In order to complete the transition to using Stripe API keys, please click the "Remove connection from this site" button below. You do not need to sign in to Stripe.', 'paid-memberships-pro' ); ?><br />
+											<?php esc_html_e( 'In order to complete the transition to using Stripe API keys, please click the "Disconnect from Stripe" button below.', 'paid-memberships-pro' ); ?><br />
 										</p>
 									</div>
 								</td>
@@ -3739,75 +3642,17 @@ class PMProGateway_stripe extends PMProGateway {
 							'label'     => __( 'Stripe Connection', 'paid-memberships-pro' ),
 							'type'      => 'html',
 							'row_class' => 'gateway gateway_stripe_' . $environment,
-							'content'   => function () use ( $environment, $livemode, $active_environment ) {
+							'content'   => function() use ( $environment, $livemode ) {
 								if ( self::has_connect_credentials( $environment ) ) {
 									$connect_url = self::get_connect_url( $environment, 'disconnect' );
-
-									if ( current_user_can( 'manage_options' ) ) {
-										// The whole gateway page is one form, so the remove button submits a form printed in the footer.
-										add_action(
-											'admin_footer',
-											function () use ( $environment ) {
-												self::show_remove_connection_form( $environment );
-											}
-										);
-										?>
-									<details id="pmpro_stripe_remove_connection_<?php echo esc_attr( $environment ); ?>" class="pmpro_stripe_remove_connection">
-										<summary class="button" style="list-style: none;"><?php esc_html_e( 'Remove connection from this site', 'paid-memberships-pro' ); ?></summary>
-										<div class="notice notice-warning inline">
-											<p><strong><?php esc_html_e( 'Remove the Stripe connection from this site?', 'paid-memberships-pro' ); ?></strong></p>
-											<ul style="list-style: disc; padding-left: 20px;">
-												<?php if ( self::using_api_keys() ) { ?>
-													<li><?php esc_html_e( 'This site will keep processing payments with the Stripe API keys saved below.', 'paid-memberships-pro' ); ?></li>
-												<?php } elseif ( $active_environment ) { ?>
-													<li><?php esc_html_e( 'Existing subscriptions keep billing in Stripe. This site stops syncing renewals and cancellations for them until you reconnect.', 'paid-memberships-pro' ); ?></li>
-													<li><?php esc_html_e( 'Members cannot check out or update their billing information with Stripe on this site until you reconnect.', 'paid-memberships-pro' ); ?></li>
-												<?php } else { ?>
-													<li><?php esc_html_e( 'This site is not using this environment for checkout, so checkout is not affected. Renewals and cancellations for subscriptions in this environment stop syncing until you reconnect.', 'paid-memberships-pro' ); ?></li>
-												<?php } ?>
-												<li><?php esc_html_e( 'Your Stripe account stays connected to Paid Memberships Pro on Stripe\'s side. Other sites using this Stripe account are not affected.', 'paid-memberships-pro' ); ?></li>
-												<li><?php esc_html_e( 'Reconnect the same Stripe account to resume syncing. Renewals and cancellations that happen while this site is disconnected may need to be reviewed after you reconnect. If you connect a different Stripe account later, existing orders and subscriptions stay with this account and will no longer sync with this site.', 'paid-memberships-pro' ); ?></li>
-											</ul>
-											<p>
-												<button type="submit" form="pmpro_stripe_remove_connection_form_<?php echo esc_attr( $environment ); ?>" class="button button-primary"><?php esc_html_e( 'Yes, remove the connection from this site', 'paid-memberships-pro' ); ?></button>
-											</p>
-										</div>
-									</details>
-									<p class="description">
-										<?php esc_html_e( 'Removes the saved Stripe connection from this site only. You do not need to sign in to Stripe.', 'paid-memberships-pro' ); ?>
-									</p>
-									<script>
-										// Open this section and the remove panel when the URL names the panel, as links from the Connect server do.
-										jQuery( document ).ready( function( $ ) {
-											var id = <?php echo wp_json_encode( 'pmpro_stripe_remove_connection_' . $environment ); ?>;
-											if ( window.location.hash !== '#' + id ) {
-												return;
-											}
-											var panel = document.getElementById( id );
-											var section = $( panel ).closest( '.pmpro_section' );
-											if ( 'hidden' === section.attr( 'data-visibility' ) ) {
-												var button = section.find( 'button.pmpro_section-toggle-button' ).first();
-												section.children( '.pmpro_section_inside' ).show();
-												button.children( '.dashicons' ).removeClass( 'dashicons-arrow-down-alt2' ).addClass( 'dashicons-arrow-up-alt2' );
-												button.attr( 'aria-expanded', 'true' );
-												section.attr( 'data-visibility', 'shown' );
-											}
-											panel.open = true;
-											panel.scrollIntoView();
-										} );
-									</script>
-										<?php
-									}
 									?>
-									<p>
-										<a href="<?php echo esc_url( $connect_url ); ?>"><?php esc_html_e( 'Revoke Paid Memberships Pro\'s access for every site using this Stripe account', 'paid-memberships-pro' ); ?></a>
-									</p>
+									<a href="<?php echo esc_url_raw( $connect_url ); ?>" class="pmpro-stripe-connect"><span><?php esc_html_e( 'Disconnect From Stripe', 'paid-memberships-pro' ); ?></span></a>
 									<p class="description">
 										<?php
 										if ( $livemode ) {
-											esc_html_e( 'This disconnects every site using this Stripe account through Paid Memberships Pro, not just this one, and requires you to sign in to Stripe. Members will not be able to check out or update their billing information on those sites. Existing subscriptions will not be affected at the gateway, but new recurring orders will not be created on those sites.', 'paid-memberships-pro' );
+											esc_html_e( 'The next screen lets you disconnect all sites using this Stripe account or remove the connection from this site only. Users will not be able to complete membership checkout or update their billing information. Existing subscriptions will not be affected at the gateway, but new recurring orders will not be created in this site.', 'paid-memberships-pro' );
 										} else {
-											esc_html_e( 'This disconnects every site using this Stripe account in test mode, not just this one, and requires you to sign in to Stripe.', 'paid-memberships-pro' );
+											esc_html_e( 'The next screen lets you disconnect all sites using this Stripe account in test mode or remove the connection from this site only.', 'paid-memberships-pro' );
 										}
 										?>
 									</p>
