@@ -493,6 +493,43 @@ class PMPro_Member_Edit_Panel_Memberships extends PMPro_Member_Edit_Panel {
 		}
 	?>
 	<script>
+		// Reset form fields in a membership action row back to their initial rendered values.
+		function pmproResetMembershipActionRow( row ) {
+			row.find( 'input, select, textarea' ).each( function () {
+				var el = this;
+				var type = ( el.type || '' ).toLowerCase();
+
+				if ( type === 'button' || type === 'submit' || type === 'reset' || type === 'hidden' ) {
+					return;
+				}
+
+				if ( type === 'checkbox' || type === 'radio' ) {
+					el.checked = el.defaultChecked;
+				} else if ( el.tagName.toLowerCase() === 'select' ) {
+					var hasDefaultSelected = false;
+					for ( var i = 0; i < el.options.length; i++ ) {
+						if ( el.options[ i ].defaultSelected ) {
+							hasDefaultSelected = true;
+							break;
+						}
+					}
+					if ( hasDefaultSelected || el.multiple ) {
+						for ( var j = 0; j < el.options.length; j++ ) {
+							el.options[ j ].selected = el.options[ j ].defaultSelected;
+						}
+					} else if ( el.options.length > 0 ) {
+						el.selectedIndex = 0;
+					}
+				} else if ( type === 'datetime-local' ) {
+					el.value = el.defaultValue.replace( ' ', 'T' );
+				} else {
+					el.value = el.defaultValue;
+				}
+			} );
+
+			row.find( '.pmpro_expires_checkbox' ).trigger( 'change' );
+		}
+
 		// Button to show edit membership.
 		jQuery('#pmpro-member-edit-memberships-panel a.pmpro-member-edit-level').on('click', function (event) {
 			event.preventDefault();
@@ -509,6 +546,7 @@ class PMPro_Member_Edit_Panel_Memberships extends PMPro_Member_Edit_Panel {
 		jQuery('#pmpro-member-edit-memberships-panel input[name="cancel-edit-level"]').on('click', function (event) {
 			event.preventDefault();
 			var currentRow = jQuery(this).closest('tr');
+			pmproResetMembershipActionRow( currentRow );
 			currentRow.prev('tr').show();
 			currentRow.closest('table').find('tfoot').show();
 			currentRow.hide();
@@ -534,6 +572,7 @@ class PMPro_Member_Edit_Panel_Memberships extends PMPro_Member_Edit_Panel {
 		jQuery('#pmpro-member-edit-memberships-panel input[name="cancel-cancel-level"]').on('click', function (event) {
 			event.preventDefault();
 			var currentRow = jQuery(this).closest('tr');
+			pmproResetMembershipActionRow( currentRow );
 			currentRow.prev('tr').prev('tr').show();
 			currentRow.closest('table').find('tfoot').show();
 			currentRow.hide();
@@ -570,6 +609,8 @@ class PMPro_Member_Edit_Panel_Memberships extends PMPro_Member_Edit_Panel {
 		// Button to cancel adding membership.
 		jQuery('#pmpro-member-edit-memberships-panel input[name="cancel-add-level"]').on('click', function (event) {
 			event.preventDefault();
+			var currentRow = jQuery(this).closest('tr');
+			pmproResetMembershipActionRow( currentRow );
 			var table = jQuery(this).closest('table');
 			table.find('thead').show();
 			table.find('tbody').show();
