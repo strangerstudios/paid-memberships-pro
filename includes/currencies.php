@@ -22,7 +22,7 @@
 		'ALL' => array(
 			'name' => __('Albanian Lek (Lekë)', 'paid-memberships-pro' ),
 			'symbol' => '&nbsp;Lek',
-			'decimals' => 0,
+			'decimals' => 2,
 			'thousands_separator' => ',',
 			'decimal_separator' => '.',
 			'position' => 'right',
@@ -125,7 +125,7 @@
 		'TRY' => __('Turkish Lira', 'paid-memberships-pro' ),
 		'UAH' => array(
 			'name' => __('Ukrainian Hryvnia (&#8372;)', 'paid-memberships-pro' ),
-			'decimals' => 0,
+			'decimals' => 2,
 			'thousands_separator' => '',
 			'decimal_separator' => ',',
 			'symbol' => '&#8372;',
