@@ -493,6 +493,21 @@ class PMPro_Member_Edit_Panel_Memberships extends PMPro_Member_Edit_Panel {
 		}
 	?>
 	<script>
+		// Reset the fields in a membership action row to the values they had when the page loaded.
+		function pmproResetMembershipActionRow( row ) {
+			row.find( 'input:checkbox, input:radio' ).prop( 'checked', function() {
+				return this.defaultChecked;
+			} );
+			// A select with no option marked selected falls back to its first option.
+			row.find( 'option' ).prop( 'selected', function() {
+				return this.defaultSelected;
+			} );
+			row.find( 'input:not(:checkbox, :radio), textarea' ).val( function() {
+				return this.defaultValue;
+			} );
+			row.find( '.pmpro_expires_checkbox' ).trigger( 'change' );
+		}
+
 		// Button to show edit membership.
 		jQuery('#pmpro-member-edit-memberships-panel a.pmpro-member-edit-level').on('click', function (event) {
 			event.preventDefault();
@@ -509,6 +524,7 @@ class PMPro_Member_Edit_Panel_Memberships extends PMPro_Member_Edit_Panel {
 		jQuery('#pmpro-member-edit-memberships-panel input[name="cancel-edit-level"]').on('click', function (event) {
 			event.preventDefault();
 			var currentRow = jQuery(this).closest('tr');
+			pmproResetMembershipActionRow( currentRow );
 			currentRow.prev('tr').show();
 			currentRow.closest('table').find('tfoot').show();
 			currentRow.hide();
@@ -534,6 +550,7 @@ class PMPro_Member_Edit_Panel_Memberships extends PMPro_Member_Edit_Panel {
 		jQuery('#pmpro-member-edit-memberships-panel input[name="cancel-cancel-level"]').on('click', function (event) {
 			event.preventDefault();
 			var currentRow = jQuery(this).closest('tr');
+			pmproResetMembershipActionRow( currentRow );
 			currentRow.prev('tr').prev('tr').show();
 			currentRow.closest('table').find('tfoot').show();
 			currentRow.hide();
@@ -570,6 +587,8 @@ class PMPro_Member_Edit_Panel_Memberships extends PMPro_Member_Edit_Panel {
 		// Button to cancel adding membership.
 		jQuery('#pmpro-member-edit-memberships-panel input[name="cancel-add-level"]').on('click', function (event) {
 			event.preventDefault();
+			var currentRow = jQuery(this).closest('tr');
+			pmproResetMembershipActionRow( currentRow );
 			var table = jQuery(this).closest('table');
 			table.find('thead').show();
 			table.find('tbody').show();
