@@ -242,6 +242,11 @@
 				}
 			}
 
+			// Process Liquid-style template syntax in the body and subject line.
+			// This runs before data is swapped in so that only the template text is processed, not the values.
+			$this->body = $this->render_liquid( $this->body );
+			$this->subject = $this->render_liquid( $this->subject );
+
 			//swap data into body and subject line
 			$this->body = $this->substitute_variables( $this->body );
 			$this->subject = $this->substitute_variables( $this->subject );
@@ -323,6 +328,7 @@
 			if ( pmpro_getOption( 'email_header_disabled' ) != 'true' ) {
 				$email_header = pmpro_email_templates_get_template_body( 'header' );
 				$email_header = apply_filters( 'pmpro_email_header', $email_header, $this );
+				$email_header = $this->substitute_variables( $this->render_liquid( $email_header ) );
 			}
 
 			// Get template footer
@@ -330,40 +336,18 @@
 			if ( get_option( 'pmpro_email_footer_disabled' ) != 'true' ) {
 				$email_footer = pmpro_email_templates_get_template_body( 'footer' );
 				$email_footer = apply_filters( 'pmpro_email_footer', $email_footer, $this );
+				$email_footer = $this->substitute_variables( $this->render_liquid( $email_footer ) );
 			}
 
-			// Add header and footer to email body.
-			$this->body = $email_header . $this->body . $email_footer;
-
-			// Process Liquid-style template syntax in the email body and subject line.
-			if ( is_array( $this->data ) ) {
-				$render_data = $this->data;
-				$render_args = array();
-
-				// Optionally allow Liquid to fall back to usermeta for unresolved variables.
-				$render_user = false;
-				if ( ! empty( $this->data['user_login'] ) ) {
-					$render_user = get_user_by( 'login', $this->data['user_login'] );
-				}
-				if ( ! $render_user && ! empty( $this->email ) ) {
-					$render_user = get_user_by( 'email', $this->email );
-				}
-				if ( $render_user instanceof WP_User ) {
-					$render_args['usermeta_fallback_user_id'] = (int) $render_user->ID;
-				}
-
-				unset( $render_data['body'] );
-				$this->body = PMPro_Liquid_Renderer::render( $this->body, $render_data, $render_args );
-				$this->subject = PMPro_Liquid_Renderer::render( $this->subject, $render_data, $render_args );
-			}
-
-			// Swap data into body and subject line again in case filters changed them or in case we added header/footer.
+			// Swap data into body and subject line again in case filters changed them.
 			$this->body = $this->substitute_variables( $this->body );
 			$this->subject = $this->substitute_variables( $this->subject );
 
-			// Sanitize the fully assembled email body before sending.
+			// Sanitize the header, body and footer on their own before putting the email together.
 			if ( has_filter( 'pmpro_email_body', 'pmpro_kses' ) ) {
+				$email_header = pmpro_kses( $email_header );
 				$this->body = pmpro_kses( $this->body );
+				$email_footer = pmpro_kses( $email_footer );
 			} else {
 				static $pmpro_kses_not_hooked_warning_shown = false;
 				if ( ! $pmpro_kses_not_hooked_warning_shown ) {
@@ -375,6 +359,9 @@
 					);
 				}
 			}
+
+			// Add header and footer to email body.
+			$this->body = $email_header . $this->body . $email_footer;
 
 			/**
 			 * Fires before a PMPro email is sent via wp_mail.
@@ -415,6 +402,39 @@
 				}
 			}
 			return $string;
+		}
+
+		/**
+		 * Process Liquid-style template syntax in a string using $this->data.
+		 *
+		 * @since TBD
+		 *
+		 * @param string $string The string to process.
+		 * @return string The processed string.
+		 */
+		private function render_liquid( $string ) {
+			if ( ! is_array( $this->data ) ) {
+				return $string;
+			}
+
+			$render_data = $this->data;
+			$render_args = array();
+
+			// Optionally allow Liquid to fall back to usermeta for unresolved variables.
+			$render_user = false;
+			if ( ! empty( $this->data['user_login'] ) ) {
+				$render_user = get_user_by( 'login', $this->data['user_login'] );
+			}
+			if ( ! $render_user && ! empty( $this->email ) ) {
+				$render_user = get_user_by( 'email', $this->email );
+			}
+			if ( $render_user instanceof WP_User ) {
+				$render_args['usermeta_fallback_user_id'] = (int) $render_user->ID;
+			}
+
+			unset( $render_data['body'] );
+
+			return PMPro_Liquid_Renderer::render( $string, $render_data, $render_args );
 		}
 
 		/**
