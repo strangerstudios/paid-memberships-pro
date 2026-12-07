@@ -1580,13 +1580,18 @@ class PMPro_Exports {
 		 *
 		 * Lets code that adds its own option to the Members List filter apply that option to the export too.
 		 * The SQL is added to the WHERE clause of the queries that count, select and output the exported members.
-		 * In those queries the users table is aliased as `u` and the memberships users table as `mu`.
+		 * Only rely on the users table alias `u` and the memberships users table alias `mu`. The queries join
+		 * other tables under other aliases, which differ between queries, so don't reuse those alias names.
+		 * The query that outputs rows returns one row per user and level, so the SQL filters membership rows,
+		 * not just users.
 		 * Return fully escaped SQL with no `$wpdb->prepare()` placeholders.
 		 *
 		 * @since TBD
 		 *
 		 * @param string $filter  SQL beginning with " AND ".
-		 * @param array  $filters The sanitized export filters: `l` (level or status) and `s` (search).
+		 * @param array  $filters The export filters: `l` (level or status) and `s` (search). These have been
+		 *                        through sanitize_text_field() but are not escaped for SQL. Compare them against
+		 *                        known values, or escape them, before using them in the returned SQL.
 		 */
 		return apply_filters( 'pmpro_members_export_filter_sql', $filter, $filters );
 	}
