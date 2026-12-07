@@ -659,8 +659,8 @@ class PMPro_Liquid_Renderer {
 			return $data[ $token ];
 		}
 
-		// Optionally fall back to usermeta for unresolved variables.
-		if ( ! empty( $args['usermeta_fallback_user_id'] ) ) {
+		// Optionally fall back to usermeta for unresolved variables. Protected meta keys are skipped.
+		if ( ! empty( $args['usermeta_fallback_user_id'] ) && ! is_protected_meta( $token, 'user' ) ) {
 			$user_id = (int) $args['usermeta_fallback_user_id'];
 			if ( $user_id > 0 ) {
 				$usermeta      = get_user_meta( $user_id, $token, true );
