@@ -1667,8 +1667,8 @@ class PMProGateway_stripe extends PMProGateway {
 			delete_option( 'pmpro_sandbox_stripe_connect_publishablekey' );
 		}
 
-		// The last connection test only applies to the active environment.
-		if ( get_option( 'pmpro_gateway_environment' ) === $environment ) {
+		// The last connection test only applies to the active environment. An unsaved environment counts as sandbox, as in get_connection_test_results().
+		if ( ( 'live' === get_option( 'pmpro_gateway_environment' ) ? 'live' : 'sandbox' ) === $environment ) {
 			self::clear_connection_test_results();
 		}
 
