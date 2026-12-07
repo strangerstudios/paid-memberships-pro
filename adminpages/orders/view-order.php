@@ -291,7 +291,15 @@ $subscription = $order->get_subscription();
 					</li>
 					<li class="pmpro_list_item">
 						<span class="pmpro_list_item_label"><?php esc_html_e( 'Payment Transaction ID', 'paid-memberships-pro' ); ?></span>
-						<?php echo empty( $order->payment_transaction_id ) ? esc_html__( 'N/A', 'paid-memberships-pro' ) : '<code>' . esc_html( $order->payment_transaction_id ) . '</code>'; ?>
+						<?php
+						if ( empty( $order->payment_transaction_id ) ) {
+							echo esc_html__( 'N/A', 'paid-memberships-pro' );
+						} else {
+							echo '<code>' . esc_html( $order->payment_transaction_id ) . '</code>';
+							// translators: %s is the payment transaction ID.
+							echo pmpro_get_copy_button( $order->payment_transaction_id, sprintf( __( 'Copy payment transaction ID %s', 'paid-memberships-pro' ), $order->payment_transaction_id ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in pmpro_get_copy_button().
+						}
+						?>
 					</li>
 					<li class="pmpro_list_item">
 						<span class="pmpro_list_item_label"><?php esc_html_e( 'Subscription ID', 'paid-memberships-pro' ); ?></span>
@@ -299,6 +307,8 @@ $subscription = $order->get_subscription();
 							echo esc_html__( 'N/A', 'paid-memberships-pro' );
 						} else {
 							echo '<code>' . esc_html( $order->subscription_transaction_id ) . '</code>';
+							// translators: %s is the subscription transaction ID.
+							echo pmpro_get_copy_button( $order->subscription_transaction_id, sprintf( __( 'Copy subscription ID %s', 'paid-memberships-pro' ), $order->subscription_transaction_id ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in pmpro_get_copy_button().
 							?>
 							<p><a href="<?php echo esc_url( add_query_arg( array( 'page' => 'pmpro-subscriptions', 'id' => (int) $subscription->get_id() ), admin_url( 'admin.php' ) ) ); ?>">
 								<?php esc_html_e( 'View Subscription', 'paid-memberships-pro' ); ?>

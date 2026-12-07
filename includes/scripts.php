@@ -149,7 +149,7 @@ function pmpro_admin_enqueue_scripts() {
     // Enqueue pmpro-admin.js.
     wp_register_script( 'pmpro_admin',
                         plugins_url( 'js/pmpro-admin.js', dirname(__FILE__) ),
-                        array( 'jquery', 'jquery-ui-sortable', 'select2' ),
+                        array( 'jquery', 'jquery-ui-sortable', 'select2', 'wp-a11y' ),
                         PMPRO_VERSION );
 
     $all_levels = pmpro_getAllLevels( true, true );
@@ -185,6 +185,8 @@ function pmpro_admin_enqueue_scripts() {
 			'plugin_updated_successfully_text' => __( 'Plugin updated successfully.', 'paid-memberships-pro' ),
 			'rest_url' => esc_url( rest_url() ),
 			'nonce' => wp_create_nonce( 'wp_rest' ),
+			'copy_success_text' => __( 'Copied to clipboard.', 'paid-memberships-pro' ),
+			'copy_failed_text' => __( 'Copy failed. Select the text and copy it manually.', 'paid-memberships-pro' ),
 		)
 	);
 	wp_enqueue_script( 'pmpro_admin' );

@@ -512,7 +512,14 @@
 										<td><?php
 											if($level->allow_signups) {
 												if ( ! empty( $pmpro_pages['checkout'] ) ) {
-													?><a target="_blank" href="<?php echo esc_url( add_query_arg( 'pmpro_level', $level->id, pmpro_url("checkout") ) );?>"><?php esc_html_e('Yes', 'paid-memberships-pro' );?></a><?php
+													$checkout_url = add_query_arg( 'pmpro_level', $level->id, pmpro_url( 'checkout' ) );
+													?><a target="_blank" href="<?php echo esc_url( $checkout_url );?>"><?php esc_html_e('Yes', 'paid-memberships-pro' );?></a><?php
+													// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in pmpro_get_copy_button().
+													echo pmpro_get_copy_button(
+														$checkout_url,
+														// translators: %s is the membership level name.
+														sprintf( __( 'Copy checkout link for %s', 'paid-memberships-pro' ), $level->name )
+													);
 												} else {
 													esc_html_e('Yes', 'paid-memberships-pro' );
 												}
