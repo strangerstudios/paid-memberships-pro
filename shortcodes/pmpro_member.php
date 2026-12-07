@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * Example: [pmpro_member field='last_name' levels='1,2,3']
  *
- * @since TBD The user_id attribute is no longer supported and protected user meta is no longer shown.
+ * @since TBD The user_id attribute is no longer supported. Protected user meta is no longer shown, and admin-only user fields are not shown to members.
  *
  * @param array       $atts The shortcode attributes passed in.
  * @param string|null $content The content passed in or null if not set.
@@ -191,6 +191,19 @@ function pmpro_member_shortcode( $atts, $content = null, $shortcode_tag = '' ) {
 			pmpro_member_shortcode_record_issue( 'field', $field );
 			return '';
 		}
+
+		// User fields that are only for admins are not shown to members. This matches who can see the field on the profile.
+		if ( ! current_user_can( pmpro_get_edit_member_capability() ) ) {
+			foreach ( PMPro_Field_Group::get_all() as $field_group ) {
+				foreach ( $field_group->get_fields() as $group_field ) {
+					if ( in_array( $field, array( $group_field->name, $group_field->meta_key ), true ) && in_array( $group_field->profile, array( 'admins', 'admin', 'only_admin' ), true ) ) {
+						pmpro_member_shortcode_record_issue( 'field', $field );
+						return '';
+					}
+				}
+			}
+		}
+
 		$r = get_user_meta( $user_id, $field, true );
 	}
 
@@ -311,7 +324,7 @@ function pmpro_member_shortcode_issues_admin_notice() {
 	?>
 	<div class="notice notice-warning">
 		<p><strong><?php esc_html_e( 'Some [pmpro_member] shortcodes on your site are no longer being shown.', 'paid-memberships-pro' ); ?></strong></p>
-		<p><?php esc_html_e( 'The [pmpro_member] shortcode now only shows information about the logged-in user. The user_id attribute is no longer supported, and protected user meta cannot be shown. Please update or remove the shortcodes below.', 'paid-memberships-pro' ); ?></p>
+		<p><?php esc_html_e( 'The [pmpro_member] shortcode now only shows information about the logged-in user. The user_id attribute is no longer supported, and protected user meta and admin-only user fields are not shown to members. Please update or remove the shortcodes below.', 'paid-memberships-pro' ); ?></p>
 		<ul class="ul-disc">
 			<?php
 			foreach ( $issues as $issue ) {
@@ -330,10 +343,10 @@ function pmpro_member_shortcode_issues_admin_notice() {
 				if ( 'user_id' === $issue['reason'] ) {
 					$reason = esc_html__( 'uses the user_id attribute', 'paid-memberships-pro' );
 				} elseif ( empty( $issue['field'] ) ) {
-					$reason = esc_html__( 'uses a protected field', 'paid-memberships-pro' );
+					$reason = esc_html__( 'uses a protected or admin-only field', 'paid-memberships-pro' );
 				} else {
 					// translators: %s is the value of the shortcode's field attribute.
-					$reason = sprintf( esc_html__( 'uses the protected field "%s"', 'paid-memberships-pro' ), esc_html( $issue['field'] ) );
+					$reason = sprintf( esc_html__( 'uses the protected or admin-only field "%s"', 'paid-memberships-pro' ), esc_html( $issue['field'] ) );
 				}
 				?>
 				<li><?php echo $location . ': ' . $reason; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above. ?></li>
