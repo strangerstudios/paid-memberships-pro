@@ -172,7 +172,11 @@ function pmpro_member_shortcode( $atts, $content = null, $shortcode_tag = '' ) {
 			}
 		}
 	} elseif ( in_array( $field, $pmpro_user_meta_fields ) ) {
-		// PMPro-related fields stored in user meta.
+		// PMPro-related fields stored in user meta, unless the meta key is protected.
+		if ( is_protected_meta( 'pmpro_' . $field, 'user' ) ) {
+			pmpro_member_shortcode_record_issue( 'field', $field );
+			return '';
+		}
 		$field = 'pmpro_' . $field;
 		$r = get_user_meta($user_id, $field, true );
 	} elseif ( in_array( $field, $user_column_fields ) ) {
@@ -239,18 +243,38 @@ add_shortcode( 'pmpro_member', 'pmpro_member_shortcode' );
  * @param string $field  The field attribute that could not be shown, if that is the reason.
  */
 function pmpro_member_shortcode_record_issue( $reason, $field = '' ) {
-	// Only name the current post if the shortcode is in its content. Otherwise it is in a widget, template or similar.
+	// Issues already checked during this page load.
+	static $checked = array();
+
+	$field = sanitize_text_field( $field );
+
+	// Only name the current post if its content has this problem. Otherwise the shortcode is in a widget, template or similar.
 	$post    = get_post();
-	$post_id = ( $post instanceof WP_Post && false !== strpos( $post->post_content, '[pmpro_member' ) ) ? $post->ID : 0;
-	$field   = sanitize_text_field( $field );
+	$post_id = 0;
+	if ( $post instanceof WP_Post && false !== strpos( $post->post_content, '[pmpro_member' ) ) {
+		$problem = ( 'user_id' === $reason ) ? 'user_id' : $field;
+		if ( '' !== $problem && false !== stripos( $post->post_content, $problem ) ) {
+			$post_id = $post->ID;
+		}
+	}
+
+	// Outside of a post, keep one entry per reason so that shortcodes in user-written content can't fill the list.
+	if ( empty( $post_id ) ) {
+		$field = '';
+	}
+
+	// Each issue is saved once, and we only keep a short list.
+	$key = $post_id . ':' . $reason . ':' . $field;
+	if ( isset( $checked[ $key ] ) ) {
+		return;
+	}
+	$checked[ $key ] = true;
 
 	$issues = get_option( 'pmpro_member_shortcode_issues', array() );
 	if ( ! is_array( $issues ) ) {
 		$issues = array();
 	}
 
-	// Each issue is saved once, and we only keep a short list.
-	$key = $post_id . ':' . $reason . ':' . $field;
 	if ( isset( $issues[ $key ] ) || count( $issues ) >= 50 ) {
 		return;
 	}
@@ -305,6 +329,8 @@ function pmpro_member_shortcode_issues_admin_notice() {
 				// Why it is not shown.
 				if ( 'user_id' === $issue['reason'] ) {
 					$reason = esc_html__( 'uses the user_id attribute', 'paid-memberships-pro' );
+				} elseif ( empty( $issue['field'] ) ) {
+					$reason = esc_html__( 'uses a protected field', 'paid-memberships-pro' );
 				} else {
 					// translators: %s is the value of the shortcode's field attribute.
 					$reason = sprintf( esc_html__( 'uses the protected field "%s"', 'paid-memberships-pro' ), esc_html( $issue['field'] ) );
@@ -334,6 +360,10 @@ function pmpro_member_shortcode_issues_dismiss() {
 
 	check_admin_referer( 'pmpro_member_shortcode_issues_dismiss' );
 	delete_option( 'pmpro_member_shortcode_issues' );
+
+	// Leave the dismiss link so that a reload doesn't clear issues recorded later.
+	wp_safe_redirect( remove_query_arg( array( 'pmpro_member_shortcode_issues_dismiss', '_wpnonce' ) ) );
+	exit;
 }
 add_action( 'admin_init', 'pmpro_member_shortcode_issues_dismiss' );
 
