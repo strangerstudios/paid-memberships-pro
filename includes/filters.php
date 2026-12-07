@@ -297,6 +297,9 @@ function pmpro_is_protected_meta( $protected, $meta_key, $meta_type ) {
 		return $protected;
 	}
 
+	// Meta key lookups in the database ignore case, so compare in lowercase.
+	$meta_key = strtolower( $meta_key );
+
 	$protected_keys = array(
 		'user_notes',                     // Member Notes written by admins.
 		'pmpro_consent_log',              // Terms of Service consent records.
