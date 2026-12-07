@@ -216,6 +216,7 @@ class PMPro_Member_Edit_Panel_Memberships extends PMPro_Member_Edit_Panel {
 										<span class="pmpro-level_change-action-field">
 											<?php
 											$expiration_input_enddate = date( 'Y-m-d H:i', strtotime( '+1 year', current_time( 'timestamp' ) ) ); // Default to 1 year in the future.
+											$expiration_input_next_payment_date = null; // Only set for this level below; don't carry over from a previous level.
 											if ( ! empty( $shown_level->enddate ) ) {
 												// If the user's membership already has an end date, use that.
 												$expiration_input_enddate = date( 'Y-m-d H:i', $shown_level->enddate );
