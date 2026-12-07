@@ -4,9 +4,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Shortcode to show a specific user field for current user or specified user ID.
+ * Shortcode to show a specific user field for the current user.
  *
- * Example: [pmpro_member field='last_name' user_id='1', levels='1,2,3']
+ * Example: [pmpro_member field='last_name' levels='1,2,3']
+ *
+ * @since TBD The user_id attribute is no longer supported. Protected user meta is no longer shown, and admin-only user fields are not shown to members.
  *
  * @param array       $atts The shortcode attributes passed in.
  * @param string|null $content The content passed in or null if not set.
@@ -17,11 +19,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 function pmpro_member_shortcode( $atts, $content = null, $shortcode_tag = '' ) {
 	global $current_user;
 
+	// The user_id attribute is no longer supported. Show nothing rather than a different user's information.
+	if ( is_array( $atts ) && isset( $atts['user_id'] ) ) {
+		pmpro_member_shortcode_record_issue( 'user_id' );
+		return '';
+	}
+
 	// Get the attributes and their defaults.
 	extract(
 		shortcode_atts(
 			array(
-				'user_id' => $current_user->ID,
 				'field'   => null,
 				'levels'  => null,
 				'group'   => null,
@@ -30,20 +37,12 @@ function pmpro_member_shortcode( $atts, $content = null, $shortcode_tag = '' ) {
 		)
 	);
 
-	// No user_id found, let's bail.
+	// No user logged in, let's bail.
+	$user_id = $current_user->ID;
 	if ( ! $user_id ) {
 		return;
 	}
-
-	// Make sure the user_id is of an existing user when not viewing their own information.
-	if ( $user_id !== $current_user->ID ) {
-		$user = get_userdata( $user_id );
-		if ( ! $user ) {
-			return;
-		}
-	} else {
-		$user = $current_user;
-	}
+	$user = $current_user;
 
 
 	// Bail if there's no field attribute.
@@ -173,7 +172,11 @@ function pmpro_member_shortcode( $atts, $content = null, $shortcode_tag = '' ) {
 			}
 		}
 	} elseif ( in_array( $field, $pmpro_user_meta_fields ) ) {
-		// PMPro-related fields stored in user meta.
+		// PMPro-related fields stored in user meta, unless the meta key is protected.
+		if ( is_protected_meta( 'pmpro_' . $field, 'user' ) ) {
+			pmpro_member_shortcode_record_issue( 'field', $field );
+			return '';
+		}
 		$field = 'pmpro_' . $field;
 		$r = get_user_meta($user_id, $field, true );
 	} elseif ( in_array( $field, $user_column_fields ) ) {
@@ -183,7 +186,24 @@ function pmpro_member_shortcode( $atts, $content = null, $shortcode_tag = '' ) {
 		// Get the user's avatar.
 		$r = get_avatar( $user_id );
 	} else {
-		// Assume user meta.
+		// Assume user meta, unless the meta key is protected.
+		if ( is_protected_meta( $field, 'user' ) ) {
+			pmpro_member_shortcode_record_issue( 'field', $field );
+			return '';
+		}
+
+		// User fields that are only for admins are not shown to members. This matches who can see the field on the profile.
+		if ( ! current_user_can( pmpro_get_edit_member_capability() ) ) {
+			foreach ( PMPro_Field_Group::get_all() as $field_group ) {
+				foreach ( $field_group->get_fields() as $group_field ) {
+					if ( in_array( $field, array( $group_field->name, $group_field->meta_key ), true ) && in_array( $group_field->profile, array( 'admins', 'admin', 'only_admin' ), true ) ) {
+						pmpro_member_shortcode_record_issue( 'field', $field );
+						return '';
+					}
+				}
+			}
+		}
+
 		$r = get_user_meta( $user_id, $field, true );
 	}
 
@@ -226,6 +246,139 @@ function pmpro_member_shortcode( $atts, $content = null, $shortcode_tag = '' ) {
 	return $r;
 }
 add_shortcode( 'pmpro_member', 'pmpro_member_shortcode' );
+
+/**
+ * Keep track of a [pmpro_member] shortcode that could not be shown, so that admins can be told about it.
+ *
+ * @since TBD
+ *
+ * @param string $reason Why the shortcode was not shown. Either 'user_id' or 'field'.
+ * @param string $field  The field attribute that could not be shown, if that is the reason.
+ */
+function pmpro_member_shortcode_record_issue( $reason, $field = '' ) {
+	// Issues already checked during this page load.
+	static $checked = array();
+
+	$field = sanitize_text_field( $field );
+
+	// Only name the current post if its content has this problem. Otherwise the shortcode is in a widget, template or similar.
+	$post    = get_post();
+	$post_id = 0;
+	if ( $post instanceof WP_Post && false !== strpos( $post->post_content, '[pmpro_member' ) ) {
+		$problem = ( 'user_id' === $reason ) ? 'user_id' : $field;
+		if ( '' !== $problem && false !== stripos( $post->post_content, $problem ) ) {
+			$post_id = $post->ID;
+		}
+	}
+
+	// Outside of a post, keep one entry per reason so that shortcodes in user-written content can't fill the list.
+	if ( empty( $post_id ) ) {
+		$field = '';
+	}
+
+	// Each issue is saved once, and we only keep a short list.
+	$key = $post_id . ':' . $reason . ':' . $field;
+	if ( isset( $checked[ $key ] ) ) {
+		return;
+	}
+	$checked[ $key ] = true;
+
+	$issues = get_option( 'pmpro_member_shortcode_issues', array() );
+	if ( ! is_array( $issues ) ) {
+		$issues = array();
+	}
+
+	if ( isset( $issues[ $key ] ) || count( $issues ) >= 50 ) {
+		return;
+	}
+
+	$issues[ $key ] = array(
+		'post_id' => $post_id,
+		'reason'  => $reason,
+		'field'   => $field,
+	);
+	update_option( 'pmpro_member_shortcode_issues', $issues, false );
+}
+
+/**
+ * Show a notice on PMPro admin pages listing the [pmpro_member] shortcodes that could not be shown.
+ *
+ * @since TBD
+ */
+function pmpro_member_shortcode_issues_admin_notice() {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only: only decides which admin pages show the notice.
+	if ( empty( $_REQUEST['page'] ) || 0 !== strpos( sanitize_text_field( wp_unslash( $_REQUEST['page'] ) ), 'pmpro' ) ) {
+		return;
+	}
+
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+
+	$issues = get_option( 'pmpro_member_shortcode_issues', array() );
+	if ( empty( $issues ) || ! is_array( $issues ) ) {
+		return;
+	}
+
+	$dismiss_url = wp_nonce_url( add_query_arg( 'pmpro_member_shortcode_issues_dismiss', '1' ), 'pmpro_member_shortcode_issues_dismiss' );
+	?>
+	<div class="notice notice-warning">
+		<p><strong><?php esc_html_e( 'Some [pmpro_member] shortcodes on your site are no longer being shown.', 'paid-memberships-pro' ); ?></strong></p>
+		<p><?php esc_html_e( 'The [pmpro_member] shortcode now only shows information about the logged-in user. The user_id attribute is no longer supported, and protected user meta and admin-only user fields are not shown to members. Please update or remove the shortcodes below.', 'paid-memberships-pro' ); ?></p>
+		<ul class="ul-disc">
+			<?php
+			foreach ( $issues as $issue ) {
+				// Where the shortcode is.
+				$post = empty( $issue['post_id'] ) ? null : get_post( $issue['post_id'] );
+				if ( empty( $post ) ) {
+					$location = esc_html__( 'A widget, template, or other content outside of a post', 'paid-memberships-pro' );
+				} else {
+					$title     = get_the_title( $post );
+					$title     = '' === $title ? '#' . $post->ID : $title;
+					$edit_link = get_edit_post_link( $post->ID );
+					$location  = empty( $edit_link ) ? esc_html( $title ) : '<a href="' . esc_url( $edit_link ) . '">' . esc_html( $title ) . '</a>';
+				}
+
+				// Why it is not shown.
+				if ( 'user_id' === $issue['reason'] ) {
+					$reason = esc_html__( 'uses the user_id attribute', 'paid-memberships-pro' );
+				} elseif ( empty( $issue['field'] ) ) {
+					$reason = esc_html__( 'uses a protected or admin-only field', 'paid-memberships-pro' );
+				} else {
+					// translators: %s is the value of the shortcode's field attribute.
+					$reason = sprintf( esc_html__( 'uses the protected or admin-only field "%s"', 'paid-memberships-pro' ), esc_html( $issue['field'] ) );
+				}
+				?>
+				<li><?php echo $location . ': ' . $reason; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above. ?></li>
+				<?php
+			}
+			?>
+		</ul>
+		<p><a class="button" href="<?php echo esc_url( $dismiss_url ); ?>"><?php esc_html_e( 'Dismiss', 'paid-memberships-pro' ); ?></a></p>
+	</div>
+	<?php
+}
+add_action( 'admin_notices', 'pmpro_member_shortcode_issues_admin_notice' );
+
+/**
+ * Clear the list of [pmpro_member] shortcodes that could not be shown when the notice is dismissed.
+ * A shortcode that still can't be shown is added to the list again the next time it is viewed.
+ *
+ * @since TBD
+ */
+function pmpro_member_shortcode_issues_dismiss() {
+	if ( empty( $_REQUEST['pmpro_member_shortcode_issues_dismiss'] ) || ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+
+	check_admin_referer( 'pmpro_member_shortcode_issues_dismiss' );
+	delete_option( 'pmpro_member_shortcode_issues' );
+
+	// Leave the dismiss link so that a reload doesn't clear issues recorded later.
+	wp_safe_redirect( remove_query_arg( array( 'pmpro_member_shortcode_issues_dismiss', '_wpnonce' ) ) );
+	exit;
+}
+add_action( 'admin_init', 'pmpro_member_shortcode_issues_dismiss' );
 
 /**
  * Strip the [pmpro_member] shortcode from content if the current user can't edit users.
