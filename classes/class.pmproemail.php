@@ -242,16 +242,21 @@
 				}
 			}
 
+			// Choose the user for the Liquid user meta fallback once, before the recipient filter below can change
+			// the recipient, so that the header, body, footer and subject all use the user this email is about.
+			$liquid_args = $this->get_liquid_render_args();
+
 			// Process Liquid-style template syntax in the body and subject line.
 			// This runs before data is swapped in so that only the template text is processed, not the values.
-			$this->body = $this->render_liquid( $this->body );
-			$this->subject = $this->render_liquid( $this->subject );
+			$this->body = $this->render_liquid( $this->body, $liquid_args );
+			$this->subject = $this->render_liquid( $this->subject, $liquid_args );
 
 			//swap data into body and subject line
 			$this->body = $this->substitute_variables( $this->body );
 			$this->subject = $this->substitute_variables( $this->subject );
 
 			//filters
+			// Liquid syntax in the body and subject has already been processed here. Data changed in these filters still reaches !!variables!! and the header and footer.
 			$temail = apply_filters("pmpro_email_filter", $this);		//allows filtering entire email at once
 
 			if ( empty( $temail ) ) {
@@ -328,7 +333,7 @@
 			if ( pmpro_getOption( 'email_header_disabled' ) != 'true' ) {
 				$email_header = pmpro_email_templates_get_template_body( 'header' );
 				$email_header = apply_filters( 'pmpro_email_header', $email_header, $this );
-				$email_header = $this->substitute_variables( $this->render_liquid( $email_header ) );
+				$email_header = $this->substitute_variables( $this->render_liquid( $email_header, $liquid_args ) );
 			}
 
 			// Get template footer
@@ -336,7 +341,7 @@
 			if ( get_option( 'pmpro_email_footer_disabled' ) != 'true' ) {
 				$email_footer = pmpro_email_templates_get_template_body( 'footer' );
 				$email_footer = apply_filters( 'pmpro_email_footer', $email_footer, $this );
-				$email_footer = $this->substitute_variables( $this->render_liquid( $email_footer ) );
+				$email_footer = $this->substitute_variables( $this->render_liquid( $email_footer, $liquid_args ) );
 			}
 
 			// Swap data into body and subject line again in case filters changed them.
@@ -405,24 +410,19 @@
 		}
 
 		/**
-		 * Process Liquid-style template syntax in a string using $this->data.
+		 * Get the arguments for rendering Liquid-style template syntax in this email.
+		 *
+		 * Lets Liquid fall back to the user meta of the user this email is about for unresolved variables.
 		 *
 		 * @since TBD
 		 *
-		 * @param string $string The string to process.
-		 * @return string The processed string.
+		 * @return array Arguments for PMPro_Liquid_Renderer::render().
 		 */
-		private function render_liquid( $string ) {
-			if ( ! is_array( $this->data ) ) {
-				return $string;
-			}
-
-			$render_data = $this->data;
+		private function get_liquid_render_args() {
 			$render_args = array();
 
-			// Optionally allow Liquid to fall back to usermeta for unresolved variables.
 			$render_user = false;
-			if ( ! empty( $this->data['user_login'] ) ) {
+			if ( is_array( $this->data ) && ! empty( $this->data['user_login'] ) ) {
 				$render_user = get_user_by( 'login', $this->data['user_login'] );
 			}
 			if ( ! $render_user && ! empty( $this->email ) ) {
@@ -432,6 +432,24 @@
 				$render_args['usermeta_fallback_user_id'] = (int) $render_user->ID;
 			}
 
+			return $render_args;
+		}
+
+		/**
+		 * Process Liquid-style template syntax in a string using $this->data.
+		 *
+		 * @since TBD
+		 *
+		 * @param string $string      The string to process.
+		 * @param array  $render_args Arguments from get_liquid_render_args().
+		 * @return string The processed string.
+		 */
+		private function render_liquid( $string, $render_args ) {
+			if ( ! is_array( $this->data ) ) {
+				return $string;
+			}
+
+			$render_data = $this->data;
 			unset( $render_data['body'] );
 
 			return PMPro_Liquid_Renderer::render( $string, $render_data, $render_args );
