@@ -113,6 +113,12 @@ if ( $txn_type == "subscr_payment" ) {
 	//is this a first payment?
 	$last_subscription_order = new MemberOrder();
 	if ( $last_subscription_order->getLastMemberOrderBySubscriptionTransactionID( $subscr_id ) == false ) {
+		// Only complete the checkout once the payment has completed. Pending payments, such as eChecks, get another IPN when they clear.
+		if ( $payment_status !== 'completed' ) {
+			ipnlog( 'Payment status is ' . $payment_status . '. Order ' . $item_number . ' is only processed once the payment is completed.' );
+			pmpro_ipnExit();
+		}
+
 		//first payment, get order
 		$morder = new MemberOrder( sanitize_text_field( wp_unslash( $_POST['item_number'] ?? '' ) ) );
 
@@ -171,6 +177,12 @@ if ( $txn_type == "subscr_payment" ) {
 
 //PayPal Standard Single Payment
 if ( $txn_type == "web_accept" && ! empty( $item_number ) ) {
+	// Only complete the checkout once the payment has completed. Pending payments, such as eChecks, get another IPN when they clear.
+	if ( $payment_status !== 'completed' ) {
+		ipnlog( 'Payment status is ' . $payment_status . '. Order ' . $item_number . ' is only processed once the payment is completed.' );
+		pmpro_ipnExit();
+	}
+
 	//initial payment, get the order
 	$morder = new MemberOrder( $item_number );
 
