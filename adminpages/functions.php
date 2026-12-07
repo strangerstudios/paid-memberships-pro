@@ -472,6 +472,12 @@ function pmpro_edit_level_templates() {
 			'description' => __( 'Allow anyone to purchase a gift of membership.', 'paid-memberships-pro' ),
 			'external-link' => 'https://www.paidmembershipspro.com/add-ons/pmpro-gift-levels/',
 			'type' => 'add_on'
+		),
+		'invite' => array(
+			'name' => __( 'Invite Only', 'paid-memberships-pro' ),
+			'description' => __( 'Require an invite code to join, and give members codes to share.', 'paid-memberships-pro' ),
+			'external-link' => 'https://www.paidmembershipspro.com/add-ons/pmpro-invite-only-membership/',
+			'type' => 'add_on'
 		)
 	);
 
