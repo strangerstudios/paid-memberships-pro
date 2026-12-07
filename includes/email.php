@@ -444,13 +444,13 @@ function pmpro_email_templates_email_data($data, $email) {
 		}
 	}
 
-	//if others are used in the email look in usermeta
+	//if others are used in the email look in usermeta, skipping protected meta keys
 	$et_body = get_option('pmpro_email_' . $email->template . '_body');
 	$templates_in_email = preg_match_all("/!!([^!]+)!!/", $et_body, $matches);
 	if ( ! empty( $templates_in_email ) && ! empty( $user->ID ) ) {
 		$matches = $matches[1];
 		foreach($matches as $match) {
-			if ( empty( $new_data[ $match ] ) ) {
+			if ( empty( $new_data[ $match ] ) && ! is_protected_meta( $match, 'user' ) ) {
 				$usermeta = get_user_meta($user->ID, $match, true);
 				if ( ! empty( $usermeta ) ) {
 					if( is_array( $usermeta ) && ! empty( $usermeta['fullurl'] ) ) {
