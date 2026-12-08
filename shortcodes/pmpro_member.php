@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * Example: [pmpro_member field='last_name' levels='1,2,3']
  *
- * @since TBD The user_id attribute is no longer supported. Protected user meta is no longer shown, and admin-only user fields are not shown to members.
+ * @since 3.9.4 The user_id attribute is no longer supported. Protected user meta is no longer shown, and admin-only user fields are not shown to members.
  *
  * @param array       $atts The shortcode attributes passed in.
  * @param string|null $content The content passed in or null if not set.
@@ -250,7 +250,7 @@ add_shortcode( 'pmpro_member', 'pmpro_member_shortcode' );
 /**
  * Keep track of a [pmpro_member] shortcode that could not be shown, so that admins can be told about it.
  *
- * @since TBD
+ * @since 3.9.4
  *
  * @param string $reason Why the shortcode was not shown. Either 'user_id' or 'field'.
  * @param string $field  The field attribute that could not be shown, if that is the reason.
@@ -303,7 +303,7 @@ function pmpro_member_shortcode_record_issue( $reason, $field = '' ) {
 /**
  * Show a notice on PMPro admin pages listing the [pmpro_member] shortcodes that could not be shown.
  *
- * @since TBD
+ * @since 3.9.4
  */
 function pmpro_member_shortcode_issues_admin_notice() {
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only: only decides which admin pages show the notice.
@@ -364,7 +364,7 @@ add_action( 'admin_notices', 'pmpro_member_shortcode_issues_admin_notice' );
  * Clear the list of [pmpro_member] shortcodes that could not be shown when the notice is dismissed.
  * A shortcode that still can't be shown is added to the list again the next time it is viewed.
  *
- * @since TBD
+ * @since 3.9.4
  */
 function pmpro_member_shortcode_issues_dismiss() {
 	if ( empty( $_REQUEST['pmpro_member_shortcode_issues_dismiss'] ) || ! current_user_can( 'manage_options' ) ) {

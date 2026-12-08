@@ -1,4 +1,21 @@
 == Changelog ==
+= 3.9.4 - 2026-12-08 =
+* SECURITY: PayPal Standard checkouts now wait for PayPal to report the payment as completed before giving the membership, so pending eCheck payments no longer grant access before the money clears or keep it when the eCheck fails. #3997 (@dparker1005, @Cryptoizz, @kta1kri)
+* SECURITY: The `[pmpro_member]` shortcode now only shows information about the logged-in user. The `user_id` attribute is no longer supported, protected user meta and admin-only user fields are no longer shown to members, and a notice in the PMPro admin lists any shortcodes that need updating. #3994 (@dparker1005, @kta1kri)
+* ENHANCEMENT: Member Notes and other user meta that PMPro uses internally are now marked as protected, so they are no longer shown by `[pmpro_member]`, filled into email templates, or listed by tools that show user meta. #3978 (@dparker1005)
+* ENHANCEMENT: Email variables and the admin quick search now skip user meta that is marked as protected with the `is_protected_meta` filter, including meta keys that start with an underscore. #3993 (@dparker1005)
+* ENHANCEMENT: Added a notice for sites using a deprecated gateway, offering to install the Legacy Gateways Add On (which keeps the gateway working after Paid Memberships Pro 4.0) or to migrate to a supported gateway. The notice becomes an error, and the Plugins page shows a warning, once the 4.0 update is available. #4004 (@flintfromthebasement, @dparker1005)
+* ENHANCEMENT: Added copy-to-clipboard buttons next to each level's checkout link, discount codes, and payment and subscription transaction IDs in the admin. A new `pmpro_get_copy_button()` function lets Add Ons use the same button. #3995 (@kimcoleman)
+* ENHANCEMENT: Improved how the Stripe settings handle "Disconnect From Stripe". Choosing to remove the connection from this site only now shows a clear notice, and the Stripe keys are kept unless the disconnect was actually completed. #3983 (@flintfromthebasement)
+* ENHANCEMENT: Added the `pmpro_members_export_filter_sql` filter so Add Ons that add their own Members List filter option can apply it to the members CSV export. #3969 (@dparker1005)
+* ENHANCEMENT: The default email header and footer now use `{{ variable }}` syntax. #3996 (@kimwhite)
+* BUG FIX: Fixed Stripe charging one hundredth of the price on sites using Ukrainian hryvnia (UAH) or Albanian lek (ALL); prices in these currencies now show two decimals. Thanks to Cosegan.com for the report. #3981 (@dparker1005)
+* BUG FIX: Values filled into an email, such as checkout field answers, are no longer processed as Liquid syntax, and email headers, bodies and footers are now rendered and sanitized separately before the email is put together. Custom code that fills in its own `{{ variable }}` from the `pmpro_email_body` or `pmpro_email_filter` hooks should add the value with the `pmpro_email_data` filter instead. #3992 (@dparker1005)
+* BUG FIX: Fixed the Email Templates screen requiring the Email Settings capability, so custom roles given only the `pmpro_emailtemplates` capability can now edit email templates. #3975 (@andrewlimaza)
+* BUG FIX: Fixed the Edit, Cancel, and Add/Change Membership drawers on the Edit Member screen keeping abandoned choices, such as a ticked refund or a changed expiration date, after clicking Close. #3989 (@dparker1005, @flintfromthebasement)
+* BUG FIX: Fixed the Edit Membership drawer on the Edit Member screen showing another level's next payment date when setting an expiration date. #3990 (@dparker1005)
+* BUG FIX: Fixed a fatal error when the Braintree gateway could not create a subscription. #3982 (@dparker1005)
+
 = 3.9.3 - 2026-11-20 =
 * BUG FIX: Fixed Sensei LMS and other plugins that store data as comments being unable to find that data on restricted posts, which could hang requests, since 3.9.2. Sites can hide other comment types with the new `pmpro_restricted_comment_types` filter. #3970 (@dparker1005)
 * BUG FIX: Fixed "Edit Customer in Stripe" and other Stripe Dashboard links opening the wrong account when the admin's Stripe login can see more than one account. #3964 (@flintfromthebasement)

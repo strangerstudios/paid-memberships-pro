@@ -1692,7 +1692,7 @@ class PMProGateway_stripe extends PMProGateway {
 	/**
 	 * Remove the disconnect return args from the address bar so a reload or Save Settings does not repeat them.
 	 *
-	 * @since TBD
+	 * @since 3.9.4
 	 *
 	 * @param string[] $args Query args that WordPress removes from admin URLs.
 	 * @return string[]

@@ -800,7 +800,7 @@ add_filter( 'user_row_actions', 'pmpro_users_action_links', 10, 2 );
  * Place the button next to the visible value so it can still be selected by hand.
  * The returned SVG markup is stripped by wp_kses_post(), so echo it directly.
  *
- * @since TBD
+ * @since 3.9.4
  *
  * @param string $value The text to copy.
  * @param string $label The button's accessible name, such as "Copy discount code SAVE20". Default "Copy to clipboard".

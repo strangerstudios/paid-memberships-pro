@@ -1586,7 +1586,7 @@ class PMPro_Exports {
 		 * not just users.
 		 * Return fully escaped SQL with no `$wpdb->prepare()` placeholders.
 		 *
-		 * @since TBD
+		 * @since 3.9.4
 		 *
 		 * @param string $filter  SQL beginning with " AND ".
 		 * @param array  $filters The export filters: `l` (level or status) and `s` (search). These have been

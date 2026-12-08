@@ -285,7 +285,7 @@ add_filter( 'default_option_pmpro_spamprotection', 'pmpro_default_option_pmpro_s
  * showing or editing a user's meta. Billing fields and gateway customer IDs
  * are not included.
  *
- * @since TBD
+ * @since 3.9.4
  *
  * @param bool   $protected Whether the meta key is protected.
  * @param string $meta_key  The meta key.

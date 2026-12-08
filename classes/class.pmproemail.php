@@ -414,7 +414,7 @@
 		 *
 		 * Lets Liquid fall back to the user meta of the user this email is about for unresolved variables.
 		 *
-		 * @since TBD
+		 * @since 3.9.4
 		 *
 		 * @return array Arguments for PMPro_Liquid_Renderer::render().
 		 */
@@ -438,7 +438,7 @@
 		/**
 		 * Process Liquid-style template syntax in a string using $this->data.
 		 *
-		 * @since TBD
+		 * @since 3.9.4
 		 *
 		 * @param string $string      The string to process.
 		 * @param array  $render_args Arguments from get_liquid_render_args().

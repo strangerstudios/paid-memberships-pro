@@ -1673,7 +1673,7 @@ add_action( 'admin_notices', 'pmpro_deprecated_gateway_needs_payment_method_admi
  *
  * Paid Memberships Pro 4.0 removes the deprecated gateways from core.
  *
- * @since TBD
+ * @since 3.9.4
  *
  * @return bool
  */
@@ -1692,7 +1692,7 @@ function pmpro_deprecated_gateway_is_removal_update_available() {
  *
  * The notices only show to users who can install or activate the Add On.
  *
- * @since TBD
+ * @since 3.9.4
  *
  * @return array|false {
  *     @type string[] $gateways      Deprecated gateway slugs in use.
@@ -1758,7 +1758,7 @@ function pmpro_deprecated_gateway_get_legacy_gateways_notice_data() {
  * the Legacy Gateways Add On, which keeps them working, or to open the migration
  * tool for each gateway. Once WordPress finds the 4.0 update, it becomes an error.
  *
- * @since TBD
+ * @since 3.9.4
  */
 function pmpro_deprecated_gateway_legacy_gateways_admin_notice() {
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only: only decides which admin pages show the notice.
@@ -1878,7 +1878,7 @@ add_action( 'admin_notices', 'pmpro_deprecated_gateway_legacy_gateways_admin_not
  *
  * Runs after WordPress prints its own update message for the plugin.
  *
- * @since TBD
+ * @since 3.9.4
  *
  * @param string $plugin_file Path to the plugin file relative to the plugins directory.
  */
