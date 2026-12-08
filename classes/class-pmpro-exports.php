@@ -1618,7 +1618,8 @@ class PMPro_Exports {
 		$s = str_replace( '*', '%', $s );
 		if ( ! empty( $search_key ) ) {
 			if ( in_array( $search_key, array( 'login', 'nicename', 'email', 'url', 'display_name' ), true ) ) {
-				$key_column = 'u.user_' . $search_key;
+				// The display name column has no user_ prefix.
+				$key_column = 'display_name' === $search_key ? 'u.display_name' : 'u.user_' . $search_key;
 				return " AND $key_column LIKE '%" . esc_sql( $s ) . "%' ";
 			} elseif ( in_array( $search_key, array( 'discount', 'discount_code', 'dc' ), true ) ) {
 				$user_ids = $wpdb->get_col( "SELECT dcu.user_id FROM {$wpdb->pmpro_discount_codes_uses} dcu LEFT JOIN {$wpdb->pmpro_discount_codes} dc ON dcu.code_id = dc.id WHERE dc.code = '" . esc_sql( $s ) . "'" );
