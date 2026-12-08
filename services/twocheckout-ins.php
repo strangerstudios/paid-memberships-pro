@@ -288,7 +288,7 @@
 	 * order already. The sale is locked until this request ends, so that
 	 * requests for the same sale are checked one at a time.
 	 *
-	 * @since TBD
+	 * @since 3.9.4
 	 *
 	 * @param MemberOrder $morder  The order to complete.
 	 * @param string      $sale_id The 2Checkout sale number.
@@ -339,7 +339,7 @@
 	 * order code. Without these checks, the return for one sale could be used
 	 * to complete a different order.
 	 *
-	 * @since TBD
+	 * @since 3.9.4
 	 *
 	 * @param MemberOrder $morder       The order named in the return.
 	 * @param string      $order_number The 2Checkout sale number from the return.

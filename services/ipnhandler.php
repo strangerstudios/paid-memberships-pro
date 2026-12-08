@@ -566,7 +566,7 @@ function pmpro_ipnCheckReceiverEmail( $email ) {
  * The amount of a first payment is compared to the order total, which only
  * means something if both are in the same currency.
  *
- * @since TBD
+ * @since 3.9.4
  *
  * @param string $currency The currency code that PayPal sent as mc_currency.
  * @return bool True if the currency matches the currency of this site.
