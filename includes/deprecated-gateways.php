@@ -1690,15 +1690,17 @@ function pmpro_deprecated_gateway_is_removal_update_available() {
 /**
  * Get what the Legacy Gateways notices need to show, or false if they should not show.
  *
+ * The notices only show to users who can install or activate the Add On.
+ *
  * @since TBD
  *
  * @return array|false {
  *     @type string[] $gateways      Deprecated gateway slugs in use.
  *     @type string   $gateway_list  Gateway names as a readable list.
  *     @type int      $subscriptions Active subscriptions on those gateways in the current environment.
- *     @type string   $addon_action  'install', 'activate', or 'ask' when this user can't do either.
- *     @type string   $addon_url     Install or activate URL, empty when $addon_action is 'ask'.
- *     @type string   $addon_label   Button label, empty when $addon_action is 'ask'.
+ *     @type string   $addon_action  'install' or 'activate'.
+ *     @type string   $addon_url     Install or activate URL.
+ *     @type string   $addon_label   Button label.
  * }
  */
 function pmpro_deprecated_gateway_get_legacy_gateways_notice_data() {
@@ -1719,18 +1721,19 @@ function pmpro_deprecated_gateway_get_legacy_gateways_notice_data() {
 		$subscriptions += $counts[ $environment ];
 	}
 
-	// Install or activate the Add On, if this user can.
-	$plugin_file  = 'pmpro-legacy-gateways/pmpro-legacy-gateways.php';
-	$addon_action = 'ask';
-	$addon_url    = '';
-	$addon_label  = '';
+	// Install or activate the Add On. Users who can't do that don't see the notices.
+	$plugin_file = 'pmpro-legacy-gateways/pmpro-legacy-gateways.php';
 	if ( file_exists( WP_PLUGIN_DIR . '/' . $plugin_file ) ) {
-		if ( current_user_can( 'activate_plugins' ) ) {
-			$addon_action = 'activate';
-			$addon_url    = wp_nonce_url( self_admin_url( 'plugins.php?action=activate&plugin=' . rawurlencode( $plugin_file ) ), 'activate-plugin_' . $plugin_file );
-			$addon_label  = __( 'Activate the Legacy Gateways Add On', 'paid-memberships-pro' );
+		if ( ! current_user_can( 'activate_plugins' ) ) {
+			return false;
 		}
-	} elseif ( current_user_can( 'install_plugins' ) ) {
+		$addon_action = 'activate';
+		$addon_url    = wp_nonce_url( self_admin_url( 'plugins.php?action=activate&plugin=' . rawurlencode( $plugin_file ) ), 'activate-plugin_' . $plugin_file );
+		$addon_label  = __( 'Activate the Legacy Gateways Add On', 'paid-memberships-pro' );
+	} else {
+		if ( ! current_user_can( 'install_plugins' ) ) {
+			return false;
+		}
 		$addon_action = 'install';
 		$addon_url    = wp_nonce_url( self_admin_url( 'update.php?action=install-plugin&plugin=pmpro-legacy-gateways' ), 'install-plugin_pmpro-legacy-gateways' );
 		$addon_label  = __( 'Install the Legacy Gateways Add On', 'paid-memberships-pro' );
@@ -1783,9 +1786,7 @@ function pmpro_deprecated_gateway_legacy_gateways_admin_notice() {
 
 	if ( $update_available ) {
 		$notice_class = 'notice-error';
-		if ( 'ask' === $data['addon_action'] ) {
-			$headline = __( 'Ask a site administrator to install the Legacy Gateways Add On before you update to 4.0.', 'paid-memberships-pro' );
-		} elseif ( 'activate' === $data['addon_action'] ) {
+		if ( 'activate' === $data['addon_action'] ) {
 			$headline = __( 'Activate the Legacy Gateways Add On before you update to 4.0.', 'paid-memberships-pro' );
 		} else {
 			$headline = __( 'Install the Legacy Gateways Add On before you update to 4.0.', 'paid-memberships-pro' );
@@ -1816,17 +1817,12 @@ function pmpro_deprecated_gateway_legacy_gateways_admin_notice() {
 
 		$message = sprintf(
 			// translators: %s is a list of gateway names.
-			_n( "Version 4.0 isn't out yet, but when it is, it won't include the %s gateway.", "Version 4.0 isn't out yet, but when it is, it won't include the %s gateways.", count( $data['gateways'] ), 'paid-memberships-pro' ),
+			_n( "The %s gateway is deprecated and won't be included in version 4.0, which isn't out yet.", "The %s gateways are deprecated and won't be included in version 4.0, which isn't out yet.", count( $data['gateways'] ), 'paid-memberships-pro' ),
 			$data['gateway_list']
 		);
 		$message .= ' ';
 
-		if ( 'ask' === $data['addon_action'] ) {
-			// translators: %s is a list of gateway names.
-			$keep = __( 'Before you update, ask a site administrator to install the free Legacy Gateways Add On to keep %s working, or switch to a supported gateway with the migration tool.', 'paid-memberships-pro' );
-			// translators: 1: List of gateway names. 2: Number of active subscriptions.
-			$keep_count = _n( 'Before you update, ask a site administrator to install the free Legacy Gateways Add On to keep %1$s working for your %2$s active subscription, or switch to a supported gateway with the migration tool.', 'Before you update, ask a site administrator to install the free Legacy Gateways Add On to keep %1$s working for your %2$s active subscriptions, or switch to a supported gateway with the migration tool.', $count, 'paid-memberships-pro' );
-		} elseif ( 'activate' === $data['addon_action'] ) {
+		if ( 'activate' === $data['addon_action'] ) {
 			// translators: %s is a list of gateway names.
 			$keep = __( 'Before you update, activate the free Legacy Gateways Add On to keep %s working, or switch to a supported gateway with the migration tool.', 'paid-memberships-pro' );
 			// translators: 1: List of gateway names. 2: Number of active subscriptions.
@@ -1847,9 +1843,7 @@ function pmpro_deprecated_gateway_legacy_gateways_admin_notice() {
 		<p><strong><?php echo esc_html( $headline ); ?></strong></p>
 		<p><?php echo esc_html( $message ); ?></p>
 		<p>
-			<?php if ( ! empty( $data['addon_url'] ) ) { ?>
-				<a class="button button-primary" href="<?php echo esc_url( $data['addon_url'] ); ?>"><?php echo esc_html( $data['addon_label'] ); ?></a>
-			<?php } ?>
+			<a class="button button-primary" href="<?php echo esc_url( $data['addon_url'] ); ?>"><?php echo esc_html( $data['addon_label'] ); ?></a>
 			<?php
 			foreach ( $data['gateways'] as $gateway ) {
 				$tool_url = add_query_arg(
@@ -1932,12 +1926,8 @@ function pmpro_deprecated_gateway_legacy_gateways_plugin_row( $plugin_file ) {
 						esc_html( $data['gateway_list'] )
 					);
 					echo ' ' . esc_html( $consequence ) . ' ';
-					if ( ! empty( $data['addon_url'] ) ) {
-						?>
-						<a href="<?php echo esc_url( $data['addon_url'] ); ?>"><?php echo esc_html( $data['addon_label'] ); ?></a>
-						<?php
-					}
 					?>
+					<a href="<?php echo esc_url( $data['addon_url'] ); ?>"><?php echo esc_html( $data['addon_label'] ); ?></a>
 				</p>
 			</div>
 		</td>
