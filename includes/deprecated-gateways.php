@@ -1669,21 +1669,95 @@ function pmpro_deprecated_gateway_needs_payment_method_admin_notice() {
 add_action( 'admin_notices', 'pmpro_deprecated_gateway_needs_payment_method_admin_notice' );
 
 /**
+ * Whether WordPress has found an update to Paid Memberships Pro 4.0 or later.
+ *
+ * Paid Memberships Pro 4.0 removes the deprecated gateways from core.
+ *
+ * @since TBD
+ *
+ * @return bool
+ */
+function pmpro_deprecated_gateway_is_removal_update_available() {
+	$updates = get_site_transient( 'update_plugins' );
+	$file    = plugin_basename( PMPRO_BASE_FILE );
+	if ( empty( $updates->response[ $file ]->new_version ) ) {
+		return false;
+	}
+
+	return version_compare( $updates->response[ $file ]->new_version, '4.0', '>=' );
+}
+
+/**
+ * Get what the Legacy Gateways notices need to show, or false if they should not show.
+ *
+ * @since TBD
+ *
+ * @return array|false {
+ *     @type string[] $gateways      Deprecated gateway slugs in use.
+ *     @type string   $gateway_list  Gateway names as a readable list.
+ *     @type int      $subscriptions Active subscriptions on those gateways in the current environment.
+ *     @type string   $addon_action  'install', 'activate', or 'ask' when this user can't do either.
+ *     @type string   $addon_url     Install or activate URL, empty when $addon_action is 'ask'.
+ *     @type string   $addon_label   Button label, empty when $addon_action is 'ask'.
+ * }
+ */
+function pmpro_deprecated_gateway_get_legacy_gateways_notice_data() {
+	// The Legacy Gateways Add On is active.
+	if ( defined( 'PMPRO_LEGACY_GATEWAYS_VERSION' ) ) {
+		return false;
+	}
+
+	$gateways = array_values( array_intersect( pmpro_get_deprecated_gateways(), pmpro_get_undeprecated_gateways() ) );
+	if ( empty( $gateways ) ) {
+		return false;
+	}
+
+	$environment   = pmpro_deprecated_gateway_normalize_environment( get_option( 'pmpro_gateway_environment' ) );
+	$subscriptions = 0;
+	foreach ( $gateways as $gateway ) {
+		$counts         = pmpro_deprecated_gateway_get_subscription_counts( $gateway );
+		$subscriptions += $counts[ $environment ];
+	}
+
+	// Install or activate the Add On, if this user can.
+	$plugin_file  = 'pmpro-legacy-gateways/pmpro-legacy-gateways.php';
+	$addon_action = 'ask';
+	$addon_url    = '';
+	$addon_label  = '';
+	if ( file_exists( WP_PLUGIN_DIR . '/' . $plugin_file ) ) {
+		if ( current_user_can( 'activate_plugins' ) ) {
+			$addon_action = 'activate';
+			$addon_url    = wp_nonce_url( self_admin_url( 'plugins.php?action=activate&plugin=' . rawurlencode( $plugin_file ) ), 'activate-plugin_' . $plugin_file );
+			$addon_label  = __( 'Activate the Legacy Gateways Add On', 'paid-memberships-pro' );
+		}
+	} elseif ( current_user_can( 'install_plugins' ) ) {
+		$addon_action = 'install';
+		$addon_url    = wp_nonce_url( self_admin_url( 'update.php?action=install-plugin&plugin=pmpro-legacy-gateways' ), 'install-plugin_pmpro-legacy-gateways' );
+		$addon_label  = __( 'Install the Legacy Gateways Add On', 'paid-memberships-pro' );
+	}
+
+	return array(
+		'gateways'      => $gateways,
+		'gateway_list'  => wp_sprintf( '%l', array_map( 'pmpro_get_gateway_nicename', $gateways ) ),
+		'subscriptions' => $subscriptions,
+		'addon_action'  => $addon_action,
+		'addon_url'     => $addon_url,
+		'addon_label'   => $addon_label,
+	);
+}
+
+/**
  * Show a notice on PMPro admin pages when the site uses a deprecated gateway
  * and the Legacy Gateways Add On is not active.
  *
- * Paid Memberships Pro 4.0 removes the deprecated gateways from core. The
- * notice offers to install or activate the Legacy Gateways Add On, which keeps
- * them working, or to open the migration tool for each gateway.
+ * Paid Memberships Pro 4.0 removes the deprecated gateways from core. Before
+ * 4.0 is available, the notice is a warning that offers to install or activate
+ * the Legacy Gateways Add On, which keeps them working, or to open the migration
+ * tool for each gateway. Once WordPress finds the 4.0 update, it becomes an error.
  *
  * @since TBD
  */
 function pmpro_deprecated_gateway_legacy_gateways_admin_notice() {
-	// The Legacy Gateways Add On is active.
-	if ( defined( 'PMPRO_LEGACY_GATEWAYS_VERSION' ) ) {
-		return;
-	}
-
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only: only decides which admin pages show the notice.
 	if ( empty( $_REQUEST['page'] ) || 0 !== strpos( sanitize_text_field( wp_unslash( $_REQUEST['page'] ) ), 'pmpro' ) ) {
 		return;
@@ -1699,52 +1773,85 @@ function pmpro_deprecated_gateway_legacy_gateways_admin_notice() {
 		return;
 	}
 
-	$gateways = array_values( array_intersect( pmpro_get_deprecated_gateways(), pmpro_get_undeprecated_gateways() ) );
-	if ( empty( $gateways ) ) {
+	$data = pmpro_deprecated_gateway_get_legacy_gateways_notice_data();
+	if ( empty( $data ) ) {
 		return;
 	}
 
-	$gateway_names = array_map( 'pmpro_get_gateway_nicename', $gateways );
+	$count            = $data['subscriptions'];
+	$update_available = pmpro_deprecated_gateway_is_removal_update_available();
 
-	// Install or activate the Add On, if this user can.
-	$plugin_file = 'pmpro-legacy-gateways/pmpro-legacy-gateways.php';
-	$addon_url   = '';
-	$addon_label = '';
-	if ( file_exists( WP_PLUGIN_DIR . '/' . $plugin_file ) ) {
-		if ( current_user_can( 'activate_plugins' ) ) {
-			$addon_url   = wp_nonce_url( self_admin_url( 'plugins.php?action=activate&plugin=' . rawurlencode( $plugin_file ) ), 'activate-plugin_' . $plugin_file );
-			$addon_label = __( 'Activate the Legacy Gateways Add On', 'paid-memberships-pro' );
+	if ( $update_available ) {
+		$notice_class = 'notice-error';
+		if ( 'ask' === $data['addon_action'] ) {
+			$headline = __( 'Ask a site administrator to install the Legacy Gateways Add On before you update to 4.0.', 'paid-memberships-pro' );
+		} elseif ( 'activate' === $data['addon_action'] ) {
+			$headline = __( 'Activate the Legacy Gateways Add On before you update to 4.0.', 'paid-memberships-pro' );
+		} else {
+			$headline = __( 'Install the Legacy Gateways Add On before you update to 4.0.', 'paid-memberships-pro' );
 		}
-	} elseif ( current_user_can( 'install_plugins' ) ) {
-		$addon_url   = wp_nonce_url( self_admin_url( 'update.php?action=install-plugin&plugin=pmpro-legacy-gateways' ), 'install-plugin_pmpro-legacy-gateways' );
-		$addon_label = __( 'Install the Legacy Gateways Add On', 'paid-memberships-pro' );
+
+		$message = sprintf(
+			// translators: %s is a list of gateway names.
+			_n( 'Paid Memberships Pro 4.0 is available, and it removes the %s gateway.', 'Paid Memberships Pro 4.0 is available, and it removes the %s gateways.', count( $data['gateways'] ), 'paid-memberships-pro' ),
+			$data['gateway_list']
+		);
+		$message .= ' ';
+		if ( $count > 0 ) {
+			$message .= sprintf(
+				// translators: %s is the number of active subscriptions.
+				_n( 'If you update without the Add On, checkout and renewals for your %s active subscription will stop.', 'If you update without the Add On, checkout and renewals for your %s active subscriptions will stop.', $count, 'paid-memberships-pro' ),
+				number_format_i18n( $count )
+			);
+		} else {
+			$message .= sprintf(
+				// translators: %s is a list of gateway names.
+				__( 'If you update without the Add On, %s will stop working.', 'paid-memberships-pro' ),
+				$data['gateway_list']
+			);
+		}
+	} else {
+		$notice_class = 'notice-warning';
+		$headline     = __( 'Get ready for Paid Memberships Pro 4.0.', 'paid-memberships-pro' );
+
+		$message = sprintf(
+			// translators: %s is a list of gateway names.
+			_n( "Version 4.0 isn't out yet, but when it is, it won't include the %s gateway.", "Version 4.0 isn't out yet, but when it is, it won't include the %s gateways.", count( $data['gateways'] ), 'paid-memberships-pro' ),
+			$data['gateway_list']
+		);
+		$message .= ' ';
+
+		if ( 'ask' === $data['addon_action'] ) {
+			// translators: %s is a list of gateway names.
+			$keep = __( 'Before you update, ask a site administrator to install the free Legacy Gateways Add On to keep %s working, or switch to a supported gateway with the migration tool.', 'paid-memberships-pro' );
+			// translators: 1: List of gateway names. 2: Number of active subscriptions.
+			$keep_count = _n( 'Before you update, ask a site administrator to install the free Legacy Gateways Add On to keep %1$s working for your %2$s active subscription, or switch to a supported gateway with the migration tool.', 'Before you update, ask a site administrator to install the free Legacy Gateways Add On to keep %1$s working for your %2$s active subscriptions, or switch to a supported gateway with the migration tool.', $count, 'paid-memberships-pro' );
+		} elseif ( 'activate' === $data['addon_action'] ) {
+			// translators: %s is a list of gateway names.
+			$keep = __( 'Before you update, activate the free Legacy Gateways Add On to keep %s working, or switch to a supported gateway with the migration tool.', 'paid-memberships-pro' );
+			// translators: 1: List of gateway names. 2: Number of active subscriptions.
+			$keep_count = _n( 'Before you update, activate the free Legacy Gateways Add On to keep %1$s working for your %2$s active subscription, or switch to a supported gateway with the migration tool.', 'Before you update, activate the free Legacy Gateways Add On to keep %1$s working for your %2$s active subscriptions, or switch to a supported gateway with the migration tool.', $count, 'paid-memberships-pro' );
+		} else {
+			// translators: %s is a list of gateway names.
+			$keep = __( 'Before you update, install the free Legacy Gateways Add On to keep %s working, or switch to a supported gateway with the migration tool.', 'paid-memberships-pro' );
+			// translators: 1: List of gateway names. 2: Number of active subscriptions.
+			$keep_count = _n( 'Before you update, install the free Legacy Gateways Add On to keep %1$s working for your %2$s active subscription, or switch to a supported gateway with the migration tool.', 'Before you update, install the free Legacy Gateways Add On to keep %1$s working for your %2$s active subscriptions, or switch to a supported gateway with the migration tool.', $count, 'paid-memberships-pro' );
+		}
+
+		$message .= $count > 0 ? sprintf( $keep_count, $data['gateway_list'], number_format_i18n( $count ) ) : sprintf( $keep, $data['gateway_list'] );
 	}
+
+	$learn_more_url = 'https://www.paidmembershipspro.com/documentation/compatibility/incompatible-deprecated-add-ons/?utm_source=plugin&utm_medium=pmpro-admin-notice&utm_campaign=documentation&utm_content=legacy-gateways-notice#deprecated-payment-gateways';
 	?>
-	<div class="notice notice-warning">
+	<div class="notice <?php echo esc_attr( $notice_class ); ?>">
+		<p><strong><?php echo esc_html( $headline ); ?></strong></p>
+		<p><?php echo esc_html( $message ); ?></p>
 		<p>
-			<strong>
-				<?php
-				printf(
-					// translators: %s is a list of gateway names.
-					esc_html( _n( 'Paid Memberships Pro 4.0 will remove the %s gateway.', 'Paid Memberships Pro 4.0 will remove the %s gateways.', count( $gateways ), 'paid-memberships-pro' ) ),
-					esc_html( wp_sprintf( '%l', $gateway_names ) )
-				);
-				?>
-			</strong>
-		</p>
-		<p>
-			<?php
-			echo esc_html( _n( 'To keep taking payments and processing renewals with this gateway after you update to 4.0, use the free Legacy Gateways Add On.', 'To keep taking payments and processing renewals with these gateways after you update to 4.0, use the free Legacy Gateways Add On.', count( $gateways ), 'paid-memberships-pro' ) );
-			echo ' ';
-			esc_html_e( 'You can also migrate your subscriptions to a supported gateway.', 'paid-memberships-pro' );
-			?>
-		</p>
-		<p>
-			<?php if ( ! empty( $addon_url ) ) { ?>
-				<a class="button button-primary" href="<?php echo esc_url( $addon_url ); ?>"><?php echo esc_html( $addon_label ); ?></a>
+			<?php if ( ! empty( $data['addon_url'] ) ) { ?>
+				<a class="button button-primary" href="<?php echo esc_url( $data['addon_url'] ); ?>"><?php echo esc_html( $data['addon_label'] ); ?></a>
 			<?php } ?>
 			<?php
-			foreach ( $gateways as $key => $gateway ) {
+			foreach ( $data['gateways'] as $gateway ) {
 				$tool_url = add_query_arg(
 					array(
 						'page'                               => 'pmpro-paymentsettings',
@@ -1757,17 +1864,87 @@ function pmpro_deprecated_gateway_legacy_gateways_admin_notice() {
 				<a class="button" href="<?php echo esc_url( $tool_url ); ?>">
 					<?php
 					// translators: %s is the gateway name.
-					printf( esc_html__( 'Migrate Off %s', 'paid-memberships-pro' ), esc_html( $gateway_names[ $key ] ) );
+					printf( esc_html__( 'Migrate Off %s', 'paid-memberships-pro' ), esc_html( pmpro_get_gateway_nicename( $gateway ) ) );
 					?>
 				</a>
 				<?php
 			}
 			?>
+			<a href="<?php echo esc_url( $learn_more_url ); ?>" target="_blank" rel="nofollow noopener"><?php esc_html_e( 'Learn more', 'paid-memberships-pro' ); ?></a>
 		</p>
 	</div>
 	<?php
 }
 add_action( 'admin_notices', 'pmpro_deprecated_gateway_legacy_gateways_admin_notice' );
+
+/**
+ * Warn under the Paid Memberships Pro row on the Plugins page when the 4.0 update
+ * is available, a deprecated gateway is in use, and the Legacy Gateways Add On is
+ * not active.
+ *
+ * Runs after WordPress prints its own update message for the plugin.
+ *
+ * @since TBD
+ *
+ * @param string $plugin_file Path to the plugin file relative to the plugins directory.
+ */
+function pmpro_deprecated_gateway_legacy_gateways_plugin_row( $plugin_file ) {
+	if ( ! current_user_can( 'update_plugins' ) || ( is_multisite() && ! is_network_admin() ) ) {
+		return;
+	}
+
+	if ( ! pmpro_deprecated_gateway_is_removal_update_available() ) {
+		return;
+	}
+
+	$data = pmpro_deprecated_gateway_get_legacy_gateways_notice_data();
+	if ( empty( $data ) ) {
+		return;
+	}
+
+	$count = $data['subscriptions'];
+	if ( $count > 0 ) {
+		$consequence = sprintf(
+			// translators: %s is the number of active subscriptions.
+			_n( 'If you update without the Legacy Gateways Add On, checkout and renewals for %s active subscription will stop.', 'If you update without the Legacy Gateways Add On, checkout and renewals for %s active subscriptions will stop.', $count, 'paid-memberships-pro' ),
+			number_format_i18n( $count )
+		);
+	} else {
+		$consequence = sprintf(
+			// translators: %s is a list of gateway names.
+			__( 'If you update without the Legacy Gateways Add On, %s will stop working.', 'paid-memberships-pro' ),
+			$data['gateway_list']
+		);
+	}
+
+	$wp_list_table = _get_list_table( 'WP_Plugins_List_Table', array( 'screen' => get_current_screen() ) );
+	$active_class  = ( is_network_admin() ? is_plugin_active_for_network( $plugin_file ) : is_plugin_active( $plugin_file ) ) ? ' active' : '';
+	?>
+	<tr class="plugin-update-tr<?php echo esc_attr( $active_class ); ?>">
+		<td colspan="<?php echo esc_attr( $wp_list_table->get_column_count() ); ?>" class="plugin-update colspanchange">
+			<div class="update-message notice inline notice-error notice-alt">
+				<p>
+					<strong><?php esc_html_e( "Don't update yet.", 'paid-memberships-pro' ); ?></strong>
+					<?php
+					printf(
+						// translators: %s is a list of gateway names.
+						esc_html__( 'Your site uses %s, which 4.0 removes.', 'paid-memberships-pro' ),
+						esc_html( $data['gateway_list'] )
+					);
+					echo ' ' . esc_html( $consequence ) . ' ';
+					if ( ! empty( $data['addon_url'] ) ) {
+						?>
+						<a href="<?php echo esc_url( $data['addon_url'] ); ?>"><?php echo esc_html( $data['addon_label'] ); ?></a>
+						<?php
+					}
+					?>
+				</p>
+			</div>
+		</td>
+	</tr>
+	<?php
+}
+add_action( 'after_plugin_row_' . plugin_basename( PMPRO_BASE_FILE ), 'pmpro_deprecated_gateway_legacy_gateways_plugin_row', 11 );
 
 /**
  * Get the reasons the Stripe migration strategy cannot be offered right now.
