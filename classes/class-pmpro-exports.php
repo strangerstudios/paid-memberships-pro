@@ -1125,7 +1125,8 @@ class PMPro_Exports {
 			set_transient( 'pmpro_export_token_' . $record['id'], $record['token'], 7 * DAY_IN_SECONDS );
 		}
 		unset( $to_store['token'] );
-		update_user_meta( (int) $record['user_id'], $key, wp_json_encode( $to_store ) );
+		// update_user_meta() strips slashes, so slash the JSON to keep its escapes (accents, quotes, backslashes) intact.
+		update_user_meta( (int) $record['user_id'], $key, wp_slash( wp_json_encode( $to_store ) ) );
 	}
 
 	/**
