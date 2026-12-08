@@ -595,7 +595,7 @@
 									$classes[] = 'inactive';
 								} elseif ( $key === 'gift' && ! defined( 'PMPROGL_VERSION' ) ) {
 									$classes[] = 'inactive';
-								} elseif ( $key === 'invite' && ! defined( 'PMPROIO_CODES' ) ) {
+								} elseif ( $key === 'invite' && ! function_exists( 'pmproio_get_level_settings' ) ) {
 									$classes[] = 'inactive';
 								}
 								$class = implode( ' ', array_unique( $classes ) );
