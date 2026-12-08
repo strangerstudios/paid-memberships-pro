@@ -1452,6 +1452,7 @@ class PMPro_Exports {
 		if ( ! empty( $search ) ) {
 			$search = str_replace( '%', '%%', $search ); // Escape for prepare.
 		}
+		$filter = str_replace( '%', '%%', $filter ); // Escape for prepare.
 
 		$user_sql = "
 			SELECT DISTINCT
@@ -1573,7 +1574,26 @@ class PMPro_Exports {
 		if ( empty( $filter ) ) {
 			$filter = " AND mu.status = 'active' ";
 		}
-		return $filter;
+
+		/**
+		 * Filter the SQL that limits the members export to the level or status selected on the Members List.
+		 *
+		 * Lets code that adds its own option to the Members List filter apply that option to the export too.
+		 * The SQL is added to the WHERE clause of the queries that count, select and output the exported members.
+		 * Only rely on the users table alias `u` and the memberships users table alias `mu`. The queries join
+		 * other tables under other aliases, which differ between queries, so don't reuse those alias names.
+		 * The query that outputs rows returns one row per user and level, so the SQL filters membership rows,
+		 * not just users.
+		 * Return fully escaped SQL with no `$wpdb->prepare()` placeholders.
+		 *
+		 * @since 3.9.4
+		 *
+		 * @param string $filter  SQL beginning with " AND ".
+		 * @param array  $filters The export filters: `l` (level or status) and `s` (search). These have been
+		 *                        through sanitize_text_field() but are not escaped for SQL. Compare them against
+		 *                        known values, or escape them, before using them in the returned SQL.
+		 */
+		return apply_filters( 'pmpro_members_export_filter_sql', $filter, $filters );
 	}
 
 	/**

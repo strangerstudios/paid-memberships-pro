@@ -255,3 +255,54 @@ function pmpro_default_option_pmpro_spamprotection( $default ) {
 	return '2';
 }
 add_filter( 'default_option_pmpro_spamprotection', 'pmpro_default_option_pmpro_spamprotection' );
+
+/**
+ * Mark the user meta that PMPro uses internally as protected.
+ *
+ * These keys hold admin notes, admin screen preferences, consent records,
+ * activity counts and state that PMPro manages itself, not information to
+ * show to or edit for a member. WordPress and other plugins check this before
+ * showing or editing a user's meta. Billing fields and gateway customer IDs
+ * are not included.
+ *
+ * @since 3.9.4
+ *
+ * @param bool   $protected Whether the meta key is protected.
+ * @param string $meta_key  The meta key.
+ * @param string $meta_type The type of object the meta is for, such as post or user.
+ * @return bool
+ */
+function pmpro_is_protected_meta( $protected, $meta_key, $meta_type ) {
+	if ( 'user' !== $meta_type || ! is_string( $meta_key ) ) {
+		return $protected;
+	}
+
+	// Meta key lookups in the database ignore case, so compare in lowercase.
+	$meta_key = strtolower( $meta_key );
+
+	$protected_keys = array(
+		'user_notes',                     // Member Notes written by admins.
+		'pmpro_consent_log',              // Terms of Service consent records.
+		'pmpro_logins',                   // Login, visit and view counts for reports.
+		'pmpro_visits',
+		'pmpro_views',
+		'pmpro_avatar',                   // Uploaded avatar attachment data.
+		'pmpro_disable_notifications',    // Stops the expired email for hourly levels.
+		'pmpro_stripe_dont_cancel',       // Stripe subscription state.
+		'pmpro_stripe_updates',
+		'pmpro_admin_membership_access',  // Admin screen preferences.
+		'pmpro_archived_notifications',
+		'pmpro_dashboard_metabox_order',
+	);
+	if ( in_array( $meta_key, $protected_keys, true ) ) {
+		return true;
+	}
+
+	// Expiration warning email sent dates, one key per level.
+	if ( 0 === strpos( $meta_key, 'pmpro_expiration_notice_' ) ) {
+		return true;
+	}
+
+	return $protected;
+}
+add_filter( 'is_protected_meta', 'pmpro_is_protected_meta', 10, 3 );

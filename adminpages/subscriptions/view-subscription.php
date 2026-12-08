@@ -154,6 +154,10 @@ $sub_membership_level_id = $subscription->get_membership_level_id();
 					<li class="pmpro_list_item">
 						<span class="pmpro_list_item_label"><?php esc_html_e( 'Subscription ID', 'paid-memberships-pro' ); ?></span>
 						<code><?php echo esc_html( $subscription->get_subscription_transaction_id() ); ?></code>
+						<?php
+						// translators: %s is the subscription transaction ID.
+						echo pmpro_get_copy_button( $subscription->get_subscription_transaction_id(), sprintf( __( 'Copy subscription ID %s', 'paid-memberships-pro' ), $subscription->get_subscription_transaction_id() ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in pmpro_get_copy_button().
+						?>
 					</li>
 				</ul>
 			</div> <!-- end pmpro_section_inside -->
@@ -253,7 +257,7 @@ $sub_membership_level_id = $subscription->get_membership_level_id();
 						if ( ! empty( $customer ) ) {
 							$subscription_actions['stripe_customer'] = array(
 								'title'  => esc_attr__( 'Edit Customer in Stripe', 'paid-memberships-pro' ),
-								'href'   => esc_url( 'https://dashboard.stripe.com/' . ( get_option( 'pmpro_gateway_environment' ) == 'sandbox' ? 'test/' : '' ) . 'customers/' . $customer->id ),
+								'href'   => esc_url( PMProGateway_Stripe::get_dashboard_url( 'customers/' . $customer->id ) ),
 								'target' => '_blank',
 								'class'  => 'button button-secondary pmpro-has-icon pmpro-has-icon-admin-users',
 								'label'  => esc_html__( 'Edit Customer in Stripe', 'paid-memberships-pro' ),

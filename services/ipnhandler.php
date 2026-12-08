@@ -39,6 +39,7 @@ $payer_email            = pmpro_getParam( "payer_email", "POST", '', 'sanitize_e
 $recurring_payment_id   = pmpro_getParam( "recurring_payment_id", "POST" );
 $profile_status         = strtolower( pmpro_getParam( "profile_status", "POST" ) );
 $payment_status 		= strtolower( pmpro_getParam( "payment_status", "POST" ) );
+$mc_currency            = strtoupper( pmpro_getParam( "mc_currency", "POST" ) );
 $parent_txn_id  		= pmpro_getParam( "parent_txn_id", "POST" );
 
 if ( empty( $subscr_id ) ) {
@@ -91,6 +92,8 @@ if ( $txn_type == "subscr_signup" ) {
 			//Check that the corresponding order has a $0 initial payment as well
 			if ( (float) $amount != (float) $morder->total ) {
 				ipnlog( "ERROR: PayPal subscription #" . $subscr_id . " initial payment amount (" . $amount . ") is not the same as the PMPro order #" . $morder->code . " (" . $morder->total . ")." );
+			} elseif ( ! pmpro_ipnCheckCurrency( $mc_currency ) ) {
+				ipnlog( "ERROR: PayPal subscription #" . $subscr_id . " currency (" . $mc_currency . ") is not the currency of this site. Order #" . $morder->code . " was not processed." );
 			} else {
 				//update membership
 				if ( pmpro_ipnChangeMembershipLevel( $txn_id, $morder ) ) {
@@ -113,6 +116,12 @@ if ( $txn_type == "subscr_payment" ) {
 	//is this a first payment?
 	$last_subscription_order = new MemberOrder();
 	if ( $last_subscription_order->getLastMemberOrderBySubscriptionTransactionID( $subscr_id ) == false ) {
+		// Only complete the checkout once the payment has completed. Pending payments, such as eChecks, get another IPN when they clear.
+		if ( $payment_status !== 'completed' ) {
+			ipnlog( 'Payment status is ' . $payment_status . '. Order ' . $item_number . ' is only processed once the payment is completed.' );
+			pmpro_ipnExit();
+		}
+
 		//first payment, get order
 		$morder = new MemberOrder( sanitize_text_field( wp_unslash( $_POST['item_number'] ?? '' ) ) );
 
@@ -136,6 +145,8 @@ if ( $txn_type == "subscr_payment" ) {
 			
 			if ( (float) $amount != (float) $morder->total ) {
 				ipnlog( "ERROR: PayPal transaction #" . $txn_id . " amount (" . $amount . ") is not the same as the PMPro order #" . $morder->code . " (" . $morder->total . ")." );
+			} elseif ( ! pmpro_ipnCheckCurrency( $mc_currency ) ) {
+				ipnlog( "ERROR: PayPal transaction #" . $txn_id . " currency (" . $mc_currency . ") is not the currency of this site. Order #" . $morder->code . " was not processed." );
 			} else {
 				//update membership
 				if ( pmpro_ipnChangeMembershipLevel( $txn_id, $morder ) ) {
@@ -171,6 +182,12 @@ if ( $txn_type == "subscr_payment" ) {
 
 //PayPal Standard Single Payment
 if ( $txn_type == "web_accept" && ! empty( $item_number ) ) {
+	// Only complete the checkout once the payment has completed. Pending payments, such as eChecks, get another IPN when they clear.
+	if ( $payment_status !== 'completed' ) {
+		ipnlog( 'Payment status is ' . $payment_status . '. Order ' . $item_number . ' is only processed once the payment is completed.' );
+		pmpro_ipnExit();
+	}
+
 	//initial payment, get the order
 	$morder = new MemberOrder( $item_number );
 
@@ -192,6 +209,8 @@ if ( $txn_type == "web_accept" && ! empty( $item_number ) ) {
 
 		if ( (float) $amount != (float) $morder->total ) {
 			ipnlog( "ERROR: PayPal transaction #" . $txn_id . " amount (" . $amount . ") is not the same as the PMPro order #" . $morder->code . " (" . $morder->total . ")." );
+		} elseif ( ! pmpro_ipnCheckCurrency( $mc_currency ) ) {
+			ipnlog( "ERROR: PayPal transaction #" . $txn_id . " currency (" . $mc_currency . ") is not the currency of this site. Order #" . $morder->code . " was not processed." );
 		} else {
 			//update membership
 			if ( pmpro_ipnChangeMembershipLevel( $txn_id, $morder ) ) {
@@ -539,6 +558,23 @@ function pmpro_ipnCheckReceiverEmail( $email ) {
 		return false;
 	}
 
+}
+
+/**
+ * Check that a PayPal Standard payment was made in the currency of this site.
+ *
+ * The amount of a first payment is compared to the order total, which only
+ * means something if both are in the same currency.
+ *
+ * @since 3.9.4
+ *
+ * @param string $currency The currency code that PayPal sent as mc_currency.
+ * @return bool True if the currency matches the currency of this site.
+ */
+function pmpro_ipnCheckCurrency( $currency ) {
+	global $pmpro_currency;
+
+	return ! empty( $currency ) && strtoupper( $currency ) === strtoupper( $pmpro_currency );
 }
 
 /*

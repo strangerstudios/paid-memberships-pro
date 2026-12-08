@@ -1908,6 +1908,7 @@ if ( class_exists( 'WP_REST_Controller' ) ) {
 						'' === $meta_key
 						|| '_' === $meta_key[0]
 						|| in_array( strtolower( $meta_key ), $meta_key_blocklist, true )
+						|| is_protected_meta( $meta_key, 'user' )
 					);
 
 					if ( $meta_key_is_internal ) {
