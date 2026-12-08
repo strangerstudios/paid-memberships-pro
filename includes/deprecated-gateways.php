@@ -1817,7 +1817,7 @@ function pmpro_deprecated_gateway_legacy_gateways_admin_notice() {
 
 		$message = sprintf(
 			// translators: %s is a list of gateway names.
-			_n( "The %s gateway is deprecated and won't be included in version 4.0, which isn't out yet.", "The %s gateways are deprecated and won't be included in version 4.0, which isn't out yet.", count( $data['gateways'] ), 'paid-memberships-pro' ),
+			_n( "Version 4.0 isn't out yet. When it is, it won't include the deprecated %s gateway.", "Version 4.0 isn't out yet. When it is, it won't include the deprecated %s gateways.", count( $data['gateways'] ), 'paid-memberships-pro' ),
 			$data['gateway_list']
 		);
 		$message .= ' ';
