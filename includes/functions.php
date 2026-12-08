@@ -426,10 +426,12 @@ function pmpro_getLevelCost( &$level, $tags = true, $short = false ) {
 			}
 
 			if ( ! empty( $first_payment_date ) ) {
-				if ( function_exists( 'wp_date' ) && ( false !== strpos( $first_payment_date, 'T' ) || false !== strpos( $first_payment_date, ':' ) ) ) {
-					$formatted_date = wp_date( get_option( 'date_format' ), strtotime( $first_payment_date ) );
+				// The profile start date is in UTC, so show it in the site's time zone.
+				$first_payment_timestamp = strtotime( $first_payment_date );
+				if ( function_exists( 'wp_date' ) ) {
+					$formatted_date = wp_date( get_option( 'date_format' ), $first_payment_timestamp );
 				} else {
-					$formatted_date = date_i18n( get_option( 'date_format' ), strtotime( $first_payment_date ) );
+					$formatted_date = date_i18n( get_option( 'date_format' ), strtotime( get_date_from_gmt( gmdate( 'Y-m-d H:i:s', $first_payment_timestamp ) ) ) );
 				}
 				/* translators: %s: the date of the first subscription payment. */
 				$r .= sprintf( __( 'Your first subscription payment will be on <strong>%s</strong>.', 'paid-memberships-pro' ), $formatted_date ) . ' ';
@@ -2991,6 +2993,7 @@ function pmpro_getLevelAtCheckout( $level_id = null, $discount_code = null ) {
 
 	// If the level or discount code has a subscription delay, set the profile start
 	// date on the level so that gateways delay the first recurring payment.
+	// The profile start date is a UTC date and time, as pmpro_calculate_profile_start_date() expects.
 	if ( ! empty( $pmpro_level->id ) && pmpro_isLevelRecurring( $pmpro_level ) ) {
 		$profile_start_date = pmpro_get_subscription_delay_profile_start_date( $pmpro_level->id, ! empty( $pmpro_level->code_id ) ? $pmpro_level->code_id : null );
 		if ( ! empty( $profile_start_date ) ) {

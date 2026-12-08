@@ -451,8 +451,10 @@
 			if(!empty($order->accountnumber))
 				$nvpStr .= "&ACCT=" . $order->accountnumber . "&EXPDATE=" . $order->expirationmonth . substr($order->expirationyear, 2, 2) . "&CVV2=" . ( empty( $_REQUEST['CVV'] ) ? '' : sanitize_text_field( wp_unslash( $_REQUEST['CVV'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Called during checkout or billing update; nonce verified in preheaders/checkout.php or preheaders/billing.php.
 
-			// Get the profile start date.
-			$trial_period_days = ceil(abs(strtotime(date_i18n("Y-m-d"), current_time('timestamp')) - pmpro_calculate_profile_start_date( $order, 'U' ) ) / 86400);
+			// Get the profile start date. It is in UTC, so count the days between the site's local dates.
+			$start_timestamp   = pmpro_calculate_profile_start_date( $order, 'U' );
+			$start_local_date  = get_date_from_gmt( gmdate( 'Y-m-d H:i:s', $start_timestamp ), 'Y-m-d' );
+			$trial_period_days = abs( (int) round( ( strtotime( $start_local_date ) - strtotime( current_time( 'Y-m-d' ) ) ) / DAY_IN_SECONDS ) );
 
 			//now add the actual trial set by the site
 			if(!empty($level->trial_limit))

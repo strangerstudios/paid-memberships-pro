@@ -301,7 +301,7 @@ function pmpro_get_subscription_delay_date( $level_id, $code_id = null, $current
  * trial length. For date patterns, local midnight of the resolved date is
  * converted to UTC.
  *
- * @since 3.9.1
+ * @since TBD
  *
  * @param int      $level_id          The membership level ID.
  * @param int|null $code_id           Optional discount code ID.
