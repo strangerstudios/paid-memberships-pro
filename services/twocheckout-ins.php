@@ -59,6 +59,9 @@
 		if( ! empty ( $morder ) && ! empty ( $morder->status ) && $morder->status === 'success' ) {
 			inslog( "Checkout was already processed (" . $morder->code . "). Ignoring this request." );
 		}
+		elseif ( ! pmpro_twocheckoutReturnMatchesOrder( $morder, $order_number, pmpro_getParam( 'total', 'REQUEST' ) ) ) {
+			inslog( "ERROR: The return for 2Checkout sale #" . $order_number . " does not match order (" . $morder->code . "). The order was not processed." );
+		}
 		elseif (pmpro_insChangeMembershipLevel( $order_number, $morder ) ) {
 			inslog( "Checkout processed (" . $morder->code . ") success!" );
 		}
@@ -270,6 +273,51 @@
 		$r = apply_filters('pmpro_twocheckout_validate', $r, $check);
 
 		return $r;
+	}
+
+	/**
+	 * Check that a return from 2Checkout belongs to the order that it names.
+	 *
+	 * 2Checkout signs the sale number and the total of a return, but not the
+	 * order code. Without these checks, the return for one sale could be used
+	 * to complete a different order.
+	 *
+	 * @since TBD
+	 *
+	 * @param MemberOrder $morder       The order named in the return.
+	 * @param string      $order_number The 2Checkout sale number from the return.
+	 * @param string      $total        The total from the return.
+	 * @return bool True if the return can be used to complete the order.
+	 */
+	function pmpro_twocheckoutReturnMatchesOrder( $morder, $order_number, $total ) {
+		global $wpdb;
+
+		// The order must exist and must have been sent to 2Checkout.
+		if ( empty( $morder->id ) || 'twocheckout' !== $morder->gateway ) {
+			return false;
+		}
+
+		// Demo sales are not signed with their sale number, so only accept them for sandbox orders.
+		if ( 'Y' === pmpro_getParam( 'demo', 'REQUEST' ) && ! in_array( $morder->gateway_environment, array( 'sandbox', 'beta-sandbox' ), true ) ) {
+			return false;
+		}
+
+		// The sale must cover the order total.
+		if ( empty( $order_number ) || pmpro_round_price( $total ) < pmpro_round_price( $morder->total ) ) {
+			return false;
+		}
+
+		// The sale must not have been used for another order already.
+		$other_order_id = $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Reads a PMPro custom table with no WordPress API.
+			$wpdb->prepare(
+				"SELECT id FROM $wpdb->pmpro_membership_orders WHERE gateway = 'twocheckout' AND id <> %d AND ( payment_transaction_id = %s OR subscription_transaction_id = %s ) LIMIT 1",
+				$morder->id,
+				$order_number,
+				$order_number
+			)
+		);
+
+		return empty( $other_order_id );
 	}
 
 	/*
