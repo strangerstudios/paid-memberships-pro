@@ -1690,7 +1690,10 @@ function pmpro_deprecated_gateway_is_removal_update_available() {
 /**
  * Get what the Legacy Gateways notices need to show, or false if they should not show.
  *
- * The notices only show to users who can install or activate the Add On.
+ * The notices only show to users who can install or activate the Add On. When
+ * file changes are turned off (for example with DISALLOW_FILE_MODS), nobody can
+ * install it from the dashboard, so users who can activate plugins see the
+ * notice without an install button.
  *
  * @since 3.9.4
  *
@@ -1698,9 +1701,9 @@ function pmpro_deprecated_gateway_is_removal_update_available() {
  *     @type string[] $gateways      Deprecated gateway slugs in use.
  *     @type string   $gateway_list  Gateway names as a readable list.
  *     @type int      $subscriptions Active subscriptions on those gateways in the current environment.
- *     @type string   $addon_action  'install' or 'activate'.
- *     @type string   $addon_url     Install or activate URL.
- *     @type string   $addon_label   Button label.
+ *     @type string   $addon_action  'install', 'activate', or 'none' when file changes are turned off.
+ *     @type string   $addon_url     Install or activate URL. Empty for 'none'.
+ *     @type string   $addon_label   Button label. Empty for 'none'.
  * }
  */
 function pmpro_deprecated_gateway_get_legacy_gateways_notice_data() {
@@ -1730,6 +1733,14 @@ function pmpro_deprecated_gateway_get_legacy_gateways_notice_data() {
 		$addon_action = 'activate';
 		$addon_url    = wp_nonce_url( self_admin_url( 'plugins.php?action=activate&plugin=' . rawurlencode( $plugin_file ) ), 'activate-plugin_' . $plugin_file );
 		$addon_label  = __( 'Activate the Legacy Gateways Add On', 'paid-memberships-pro' );
+	} elseif ( ! wp_is_file_mod_allowed( 'capability_update_core' ) ) {
+		// File changes are turned off, so WordPress denies install_plugins to everyone. Still tell the users who could activate the Add On once it is added to the site.
+		if ( ! current_user_can( 'activate_plugins' ) ) {
+			return false;
+		}
+		$addon_action = 'none';
+		$addon_url    = '';
+		$addon_label  = '';
 	} else {
 		if ( ! current_user_can( 'install_plugins' ) ) {
 			return false;
@@ -1843,7 +1854,9 @@ function pmpro_deprecated_gateway_legacy_gateways_admin_notice() {
 		<p><strong><?php echo esc_html( $headline ); ?></strong></p>
 		<p><?php echo esc_html( $message ); ?></p>
 		<p>
-			<a class="button button-primary" href="<?php echo esc_url( $data['addon_url'] ); ?>"><?php echo esc_html( $data['addon_label'] ); ?></a>
+			<?php if ( ! empty( $data['addon_url'] ) ) { ?>
+				<a class="button button-primary" href="<?php echo esc_url( $data['addon_url'] ); ?>"><?php echo esc_html( $data['addon_label'] ); ?></a>
+			<?php } ?>
 			<?php
 			foreach ( $data['gateways'] as $gateway ) {
 				$tool_url = add_query_arg(
