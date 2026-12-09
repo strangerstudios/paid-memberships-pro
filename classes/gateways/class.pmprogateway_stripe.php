@@ -2505,6 +2505,11 @@ class PMProGateway_stripe extends PMProGateway {
 		);
 		if ( 'disconnect' === $action ) {
 			$connect_args['stripe_user_id'] = get_option( 'pmpro_' . $environment . '_stripe_connect_user_id' );
+			// A hash of this site's Connect token lets the Connect server list the sites it knows use this account.
+			$access_token = get_option( 'pmpro_' . $environment . '_stripe_connect_secretkey' );
+			if ( ! empty( $access_token ) ) {
+				$connect_args['key_hash'] = hash( 'sha256', $access_token );
+			}
 			$return_url_args['pmpro_stripe_connect_deauthorize_nonce'] = wp_create_nonce( 'pmpro_stripe_connect_deauthorize_nonce' );
 		} else {
 			$return_url_args['pmpro_stripe_connect_nonce'] = wp_create_nonce( 'pmpro_stripe_connect_nonce' );
