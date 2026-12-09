@@ -627,7 +627,9 @@ class PMProGateway_authorizenet extends PMProGateway
 		else
 			return false;	//authorize.net only supports months and days
 
-		$startDate = substr( pmpro_calculate_profile_start_date( $order, 'Y-m-d\TH:i:s' ), 0, 10);
+		// The profile start date is in UTC. ARB only takes a date, so send the site's local date for that moment.
+		$start_timestamp = pmpro_calculate_profile_start_date( $order, 'U' );
+		$startDate       = get_date_from_gmt( gmdate( 'Y-m-d H:i:s', $start_timestamp ), 'Y-m-d' );
 		if(!empty($level->billing_limit))
 			$totalOccurrences = (int)$level->billing_limit;
 		if(empty($totalOccurrences))
