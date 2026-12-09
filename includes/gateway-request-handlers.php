@@ -145,7 +145,7 @@ function pmpro_handle_recurring_payment_succeeded_at_gateway( $order_data ) {
 		}
 	} else {
 		// Also check for any pending orders that don't have a payment_transaction_id.
-		// This could happen for PayPal Express payment failures, for example.
+		// This could happen for offsite gateway payment failures, for example.
 		$existing_orders = $subscription->get_orders(
 			array(
 				'status' => 'pending',

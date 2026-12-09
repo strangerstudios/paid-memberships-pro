@@ -113,6 +113,12 @@ if ( ! $besecure && ! empty( $_REQUEST['submit-checkout'] ) && is_ssl() ) {
 	$besecure = true;
 }    //be secure anyway since we're already checking out
 
+// Stop paid checkouts before a user is created when the gateway's class is missing, such as a gateway removed in 4.0 without the Legacy Gateways Add On.
+if ( $pmpro_requirebilling && ! empty( $gateway ) && ! class_exists( 'PMProGateway_' . $gateway ) ) {
+	$pmpro_msg  = __( 'This site cannot take payments right now. Please contact the site owner.', 'paid-memberships-pro' );
+	$pmpro_msgt = 'pmpro_error';
+}
+
 /**
  * Action to run extra code for gateways/etc.
  *
