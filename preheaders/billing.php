@@ -278,6 +278,12 @@ if ( is_a( $pmpro_billing_subscription, 'PMPro_Subscription' ) ) {
 				$pmpro_msg = sprintf(__('Information updated. <a href="%s">&laquo; back to my account</a>', 'paid-memberships-pro' ), pmpro_url("account"));
 				$pmpro_msgt = "pmpro_success";
 				
+				/**
+				 * Allow running code after billing information was updated successfully.
+				 *
+				 * @param int         $user_id             ID of the user who updated their billing information.
+				 * @param MemberOrder $pmpro_billing_order The order for the subscription being updated.
+				 */
 				do_action( 'pmpro_after_update_billing', $current_user->ID, $pmpro_billing_order );
 			} else {
 				/**
