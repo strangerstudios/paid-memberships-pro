@@ -706,8 +706,7 @@ function pmpro_detect_email_method() {
 	// PMPro Max handles transactional email at the server level.
 	if ( class_exists( 'PMPro_Hosting_Transactional_Emails' ) ) {
 		$emails = PMPro_Hosting_Transactional_Emails::get_instance();
-		// is_fleet_host() also covers WP-CLI, which runs wp-cron on PMPro Max and never sees the PMPRO_HOSTING env var.
-		if ( ! $emails->has_third_party_mailer() && PMPro_Hosting_Transactional_Emails::is_fleet_host() ) {
+		if ( ! $emails->has_third_party_mailer() && '1' === get_option( 'pmpro_hosting_site' ) ) {
 			return apply_filters( 'pmpro_detect_email_method', array(
 				'method' => 'pmpro-max',
 				'label'  => __( 'PMPro Max', 'paid-memberships-pro' ),
