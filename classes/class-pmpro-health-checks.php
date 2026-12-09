@@ -69,10 +69,10 @@ class PMPro_Health_Checks {
 	 * @access public
 	 * @since TBD
 	 *
-	 * @return array Check ID => array with 'label' (what is true when the check passes), 'callback', and 'remote' (whether it contacts another server).
+	 * @return array Check ID => array with 'label' (what is true when the check passes), 'callback', 'remote' (whether it contacts another server), and 'alert' (whether it can trigger the admin alert email).
 	 */
 	public static function get_checks() {
-		return array(
+		$checks = array(
 			'renewals'            => array(
 				'label'    => __( 'Subscription payments are being recorded', 'paid-memberships-pro' ),
 				'callback' => array( __CLASS__, 'check_renewals' ),
@@ -119,6 +119,33 @@ class PMPro_Health_Checks {
 				'remote'   => true,
 			),
 		);
+
+		/**
+		 * Filter the membership health checks.
+		 *
+		 * Add a check with a unique ID. Its callback returns a result array (see run()), or null if the check does not apply to this site.
+		 *
+		 * @since TBD
+		 *
+		 * @param array $checks Check ID => array with 'label', 'callback', and optionally 'remote' (default false) and 'alert' (default true; false shows the check without emailing the site admin about it).
+		 */
+		$checks = apply_filters( 'pmpro_health_checks', $checks );
+
+		$valid = array();
+		foreach ( (array) $checks as $id => $check ) {
+			if ( ! is_array( $check ) || empty( $check['callback'] ) || ! is_callable( $check['callback'] ) ) {
+				continue;
+			}
+			$valid[ $id ] = wp_parse_args(
+				$check,
+				array(
+					'label'  => (string) $id,
+					'remote' => false,
+					'alert'  => true,
+				)
+			);
+		}
+		return $valid;
 	}
 
 	/**
@@ -134,8 +161,9 @@ class PMPro_Health_Checks {
 		$previous = self::get_results();
 		$now      = time();
 		$checks   = array();
+		$defined  = self::get_checks();
 
-		foreach ( self::get_checks() as $id => $check ) {
+		foreach ( $defined as $id => $check ) {
 			if ( $check['remote'] && ! $include_remote ) {
 				// Keep the last result until the daily task or an admin runs this check again.
 				if ( ! empty( $previous['checks'][ $id ] ) ) {
@@ -180,7 +208,7 @@ class PMPro_Health_Checks {
 		);
 		update_option( self::RESULTS_OPTION, $results );
 
-		self::maybe_send_alert( $results );
+		self::maybe_send_alert( $results, $defined );
 
 		return $results;
 	}
@@ -288,10 +316,16 @@ class PMPro_Health_Checks {
 	 * @since TBD
 	 *
 	 * @param array $results The results from this run.
+	 * @param array $checks  The checks that ran. See get_checks().
 	 */
-	private static function maybe_send_alert( $results ) {
+	private static function maybe_send_alert( $results, $checks ) {
 		// A paused site is usually a staging copy. Don't email the real site's admin from it.
 		if ( pmpro_is_paused() ) {
+			return;
+		}
+
+		// Staging and development copies keep the live site's admin email, so only production sites send it.
+		if ( function_exists( 'wp_get_environment_type' ) && 'production' !== wp_get_environment_type() ) {
 			return;
 		}
 
@@ -309,7 +343,7 @@ class PMPro_Health_Checks {
 
 		$new_problems = array();
 		foreach ( $results['checks'] as $id => $result ) {
-			if ( 'critical' === $result['status'] && ! in_array( $id, $alerted, true ) ) {
+			if ( 'critical' === $result['status'] && ! empty( $checks[ $id ]['alert'] ) && ! in_array( $id, $alerted, true ) ) {
 				$new_problems[ $id ] = $result;
 				$alerted[]           = $id;
 			}
@@ -648,6 +682,14 @@ class PMPro_Health_Checks {
 			return array(
 				'status'  => 'pass',
 				'message' => __( 'Your payment gateway is in live mode.', 'paid-memberships-pro' ),
+			);
+		}
+
+		// Staging and development copies are meant to be in sandbox mode, even with the live site's orders.
+		if ( function_exists( 'wp_get_environment_type' ) && 'production' !== wp_get_environment_type() ) {
+			return array(
+				'status'  => 'pass',
+				'message' => __( 'Your payment gateway is in sandbox mode, as expected on a site that is not in production.', 'paid-memberships-pro' ),
 			);
 		}
 
