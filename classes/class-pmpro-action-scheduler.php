@@ -800,15 +800,14 @@ class PMPro_Action_Scheduler {
 			return;
 		}
 
-		$runner = ActionScheduler_QueueRunner::instance();
-
-		// Clear the lock so we can dispatch immediately
-		// (A.S. has a 60-second heartbeat between dispatches).
-		delete_option( 'action_scheduler_lock_async-request-runner' );
-
 		// Fire a non-blocking wp_remote_post() to process the queue
-		// in a separate PHP process.
-		$runner->maybe_dispatch_async_request();
+		// in a separate PHP process. Dispatch directly instead of through
+		// ActionScheduler_QueueRunner::maybe_dispatch_async_request(), which
+		// only runs when is_admin() is true (never in REST API requests) and
+		// waits out A.S.'s 60-second lock. maybe_dispatch() still checks that
+		// actions are due and that the concurrent batch limit isn't reached.
+		$async_request = new ActionScheduler_AsyncRequest_QueueRunner( ActionScheduler::store() );
+		$async_request->maybe_dispatch();
 	}
 
 	/**
