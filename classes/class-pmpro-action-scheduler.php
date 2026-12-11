@@ -804,7 +804,10 @@ class PMPro_Action_Scheduler {
 
 		// Clear the lock so we can dispatch immediately
 		// (A.S. has a 60-second heartbeat between dispatches).
+		// A.S. 4.1+ also caches the lock in the object cache and checks that first,
+		// so clear both. The cache delete does nothing on older versions.
 		delete_option( 'action_scheduler_lock_async-request-runner' );
+		wp_cache_delete( 'action_scheduler_lock_async-request-runner', 'action_scheduler_locks' );
 
 		// Fire a non-blocking wp_remote_post() to process the queue
 		// in a separate PHP process.
