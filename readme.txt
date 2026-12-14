@@ -1,7 +1,7 @@
 === Paid Memberships Pro ===
 Contributors: strangerstudios, kimannwall, andrewza, dlparker1005, paidmembershipspro
 Tags: memberships, member, community, user profile, user registration
-Requires at least: 5.2
+Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 3.9.4
