@@ -27,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /*
 	Constants
 */
-define('PMPRO_LICENSE_SERVER', 'https://license.paidmembershipspro.com/v2/');
+define('PMPRO_LICENSE_SERVER', 'https://license.paidmembershipspro.com/v3/');
 
 /**
  * Check if a license key is valid.
@@ -78,6 +78,11 @@ function pmpro_license_isValid($key = NULL, $type = NULL, $force = false) {
 	// Check if a specific type.
 	if ( ! empty( $type ) ) {
 		$type = (array)$type;
+
+		// PMPro Max keys were returned as "builder" before the v3 license API. Treat "builder" and "max" as the same type.
+		if ( in_array( 'builder', $type, true ) || in_array( 'max', $type, true ) ) {
+			$type = array_merge( $type, array( 'builder', 'max' ) );
+		}
 
 		if ( ! in_array( $pmpro_license_check['license'], $type, true ) ) {
 
@@ -189,5 +194,5 @@ function pmpro_license_type_is_premium( $type ) {
  * @return array Premium types.
  */
 function pmpro_license_get_premium_types() {
-	return array( 'standard', 'plus', 'builder' );
+	return array( 'standard', 'plus', 'builder', 'max' );
 }
