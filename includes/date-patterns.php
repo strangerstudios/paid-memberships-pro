@@ -578,7 +578,7 @@ function pmpro_render_date_pattern_builder( $field_prefix, $existing_value ) {
 								/* translators: 1 and 2: example date patterns. Do not translate the patterns. */
 								__( 'This is not a valid date pattern, so it is ignored at checkout. Enter the year, month, and day in that order, separated by dashes, such as %1$s or %2$s.', 'paid-memberships-pro' ),
 								'Y-12-31',
-								'2026-12-31'
+								( (int) current_time( 'Y' ) + 1 ) . '-12-31'
 							)
 						);
 						?>
