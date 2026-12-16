@@ -661,7 +661,7 @@
 			if(!$user)
 				return false;
 
-			if ( empty( $order->membership_id ) ) {
+			if ( empty( $order->membership_id ) && empty( $order->id ) ) {
 				return false;
 			}
 
@@ -714,7 +714,7 @@
 				return false;
 			}
 
-			if ( empty( $order->membership_id ) ) {
+			if ( empty( $order->membership_id ) && empty( $order->id ) ) {
 				return false;
 			}
 
