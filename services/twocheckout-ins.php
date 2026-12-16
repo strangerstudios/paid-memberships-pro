@@ -85,7 +85,7 @@
 		if( ! empty ( $morder ) && ! empty ( $morder->status ) && $morder->status === 'success' ) {
 			inslog( "Checkout was already processed (" . $morder->code . "). Ignoring this request." );
 		}
-		elseif ( ! pmpro_twocheckoutSaleMatchesOrder( $morder, $txn_id ) ) {
+		elseif ( ! pmpro_twocheckoutNotificationMatchesOrder( $morder, $txn_id ) ) {
 			inslog( "ERROR: 2Checkout sale #" . $txn_id . " does not match order (" . $morder->code . "). The order was not processed." );
 		}
 		elseif (pmpro_insChangeMembershipLevel( $txn_id, $morder ) ) {
@@ -110,7 +110,7 @@
 			$morder->getUser();
 
 			//update membership
-			if ( ! pmpro_twocheckoutSaleMatchesOrder( $morder, $txn_id ) ) {
+			if ( ! pmpro_twocheckoutNotificationMatchesOrder( $morder, $txn_id ) ) {
 				inslog( "ERROR: 2Checkout sale #" . $txn_id . " does not match order (" . $morder->code . "). The order was not processed." );
 			}
 			elseif( pmpro_insChangeMembershipLevel( $txn_id, $morder ) ) {
@@ -357,6 +357,12 @@
 			return false;
 		}
 
+		// The sale must be in the site's currency.
+		if ( ! pmpro_twocheckoutCurrencyMatchesSite( pmpro_getParam( 'currency_code', 'REQUEST' ) ) ) {
+			inslog( 'ERROR: The currency of the sale (' . pmpro_getParam( 'currency_code', 'REQUEST' ) . ') is not the currency of this site.' );
+			return false;
+		}
+
 		// The sale must cover the order total.
 		if ( pmpro_round_price( $total ) < pmpro_round_price( $morder->total ) ) {
 			inslog( 'ERROR: The total of the sale (' . $total . ') is less than the order total (' . $morder->total . ').' );
@@ -364,6 +370,66 @@
 		}
 
 		return true;
+	}
+
+	/**
+	 * Check that a 2Checkout notification for a first payment belongs to the order that it names and covers it.
+	 *
+	 * The price and currency are sent to 2Checkout in the purchase URL, so a buyer
+	 * can change them before paying. The amount and currency that 2Checkout
+	 * reports for the sale are checked against the order here.
+	 *
+	 * 2Checkout reports the amount in the seller's currency (invoice_list_amount and
+	 * list_currency) and in the customer's currency (invoice_cust_amount and
+	 * cust_currency). Either one can cover the order, as long as it is in the
+	 * currency of this site.
+	 *
+	 * 2Checkout only sends the parameters that are turned on in the account's INS
+	 * settings. If list_currency is missing, invoice_list_amount is taken to be in the
+	 * currency of this site, so that good sales still complete on those accounts.
+	 *
+	 * @since TBD
+	 *
+	 * @param MemberOrder $morder  The order named in the notification.
+	 * @param string      $sale_id The 2Checkout sale number from the notification.
+	 * @return bool True if the notification can be used to complete the order.
+	 */
+	function pmpro_twocheckoutNotificationMatchesOrder( $morder, $sale_id ) {
+		if ( ! pmpro_twocheckoutSaleMatchesOrder( $morder, $sale_id ) ) {
+			return false;
+		}
+
+		$list_amount   = pmpro_getParam( 'invoice_list_amount', 'REQUEST' );
+		$list_currency = pmpro_getParam( 'list_currency', 'REQUEST' );
+		$cust_amount   = pmpro_getParam( 'invoice_cust_amount', 'REQUEST' );
+		$cust_currency = pmpro_getParam( 'cust_currency', 'REQUEST' );
+		$order_total   = pmpro_round_price( $morder->total );
+
+		$list_covers_order = '' !== $list_amount && pmpro_twocheckoutCurrencyMatchesSite( $list_currency ) && pmpro_round_price( $list_amount ) >= $order_total;
+		$cust_covers_order = '' !== $cust_amount && '' !== $cust_currency && pmpro_twocheckoutCurrencyMatchesSite( $cust_currency ) && pmpro_round_price( $cust_amount ) >= $order_total;
+
+		if ( ! $list_covers_order && ! $cust_covers_order ) {
+			inslog( 'ERROR: The sale does not cover the order total (' . $morder->total . ') in the currency of this site. invoice_list_amount: ' . $list_amount . ' ' . $list_currency . ', invoice_cust_amount: ' . $cust_amount . ' ' . $cust_currency . '. If the amounts are empty, turn on these parameters in the 2Checkout INS settings.' );
+			return false;
+		}
+
+		return true;
+	}
+
+	/**
+	 * Check that a currency sent by 2Checkout is the currency of this site.
+	 *
+	 * The currency is only checked when 2Checkout sends one.
+	 *
+	 * @since TBD
+	 *
+	 * @param string $currency The currency code from the request.
+	 * @return bool True if no currency was sent or it matches the site's currency.
+	 */
+	function pmpro_twocheckoutCurrencyMatchesSite( $currency ) {
+		global $pmpro_currency;
+
+		return empty( $currency ) || strtoupper( $currency ) === strtoupper( $pmpro_currency );
 	}
 
 	/*
