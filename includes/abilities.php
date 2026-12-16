@@ -80,6 +80,9 @@ function pmpro_abilities_register_abilities() {
 
 	$abilities = array(
 		'pmpro/levels-query'              => pmpro_abilities_get_levels_query_definition(),
+		'pmpro/level-create'              => pmpro_abilities_get_level_create_definition(),
+		'pmpro/level-update'              => pmpro_abilities_get_level_update_definition(),
+		'pmpro/level-delete'              => pmpro_abilities_get_level_delete_definition(),
 		'pmpro/member-memberships-get'    => pmpro_abilities_get_member_memberships_definition(),
 		'pmpro/member-membership-change'  => pmpro_abilities_get_member_membership_change_definition(),
 		'pmpro/member-membership-cancel'  => pmpro_abilities_get_member_membership_cancel_definition(),
@@ -659,6 +662,261 @@ function pmpro_abilities_get_search_query_definition() {
 			array(
 				'readonly'    => true,
 				'destructive' => false,
+				'idempotent'  => true,
+			)
+		),
+	);
+}
+
+/**
+ * Get the confirmation rules shared by the level write ability descriptions.
+ *
+ * @since TBD
+ *
+ * @return string
+ */
+function pmpro_abilities_get_level_write_description_rules() {
+	return implode(
+		' ',
+		array(
+			__( 'The first call never changes anything: it returns a preview with the changes, the impact on existing members and subscriptions, plain-language notes, and a confirm token.', 'paid-memberships-pro' ),
+			__( 'Show the person the preview in plain words, including what will NOT change, and wait for their explicit yes.', 'paid-memberships-pro' ),
+			__( 'Only then call again with exactly the same input plus confirm set to the token. Never send confirm in the same turn you received the preview.', 'paid-memberships-pro' ),
+			__( 'The token is tied to the current user and this exact input and expires after about 10 minutes; if anything differs, a fresh preview is returned and nothing changes.', 'paid-memberships-pro' ),
+			__( 'Price, billing, trial, and expiration changes apply to new checkouts only: existing subscriptions keep billing the old amount at the payment gateway, and existing members keep their current end dates.', 'paid-memberships-pro' ),
+			__( 'To retire a level, prefer pmpro/level-update with allow_signups set to false, which hides it from new checkouts while existing members keep it.', 'paid-memberships-pro' ),
+			__( 'Deleting a level is refused while it has any active members or active subscriptions.', 'paid-memberships-pro' ),
+		)
+	);
+}
+
+/**
+ * Get the input schema properties for level create and update.
+ *
+ * @since TBD
+ *
+ * @return array
+ */
+function pmpro_abilities_get_level_write_properties() {
+	return array(
+		'name'              => array( 'type' => 'string' ),
+		'description'       => array( 'type' => 'string' ),
+		'confirmation'      => array(
+			'type'        => 'string',
+			'description' => __( 'Message shown on the confirmation page after checkout.', 'paid-memberships-pro' ),
+		),
+		'initial_payment'   => array(
+			'type'        => 'number',
+			'minimum'     => 0,
+			'description' => __( 'Amount charged at checkout.', 'paid-memberships-pro' ),
+		),
+		'billing_amount'    => array(
+			'type'        => 'number',
+			'minimum'     => 0,
+			'description' => __( 'Recurring amount. Set to 0 for a level without recurring payments, which also clears the cycle, billing limit, and trial.', 'paid-memberships-pro' ),
+		),
+		'cycle_number'      => array(
+			'type'        => 'integer',
+			'minimum'     => 0,
+			'description' => __( 'Bill every N cycle periods. Recurring levels bill at least every 1 period.', 'paid-memberships-pro' ),
+		),
+		'cycle_period'      => array(
+			'type' => 'string',
+			'enum' => array( 'Day', 'Week', 'Month', 'Year' ),
+		),
+		'billing_limit'     => array(
+			'type'        => 'integer',
+			'minimum'     => 0,
+			'description' => __( 'Total number of recurring payments, including trial payments. 0 means bill until cancelled.', 'paid-memberships-pro' ),
+		),
+		'trial_amount'      => array(
+			'type'        => 'number',
+			'minimum'     => 0,
+			'description' => __( 'Recurring amount charged during the trial.', 'paid-memberships-pro' ),
+		),
+		'trial_limit'       => array(
+			'type'        => 'integer',
+			'minimum'     => 0,
+			'description' => __( 'Number of recurring payments at the trial amount. 0 means no trial.', 'paid-memberships-pro' ),
+		),
+		'expiration_number' => array(
+			'type'        => 'integer',
+			'minimum'     => 0,
+			'description' => __( 'Membership ends after N expiration periods. 0 means it never expires.', 'paid-memberships-pro' ),
+		),
+		'expiration_period' => array(
+			'type' => 'string',
+			'enum' => array( 'Hour', 'Day', 'Week', 'Month', 'Year' ),
+		),
+		'allow_signups'     => array(
+			'type'        => 'boolean',
+			'description' => __( 'Whether new members can check out for this level.', 'paid-memberships-pro' ),
+		),
+		'group_id'          => array(
+			'type'        => 'integer',
+			'minimum'     => 1,
+			'description' => __( 'Level group ID. New levels default to the first level group.', 'paid-memberships-pro' ),
+		),
+		'confirm'           => array(
+			'type'        => 'string',
+			'description' => __( 'Token from the preview. Send it only after the person has approved the preview.', 'paid-memberships-pro' ),
+		),
+	);
+}
+
+/**
+ * Get the output schema shared by the level write abilities.
+ *
+ * @since TBD
+ *
+ * @return array
+ */
+function pmpro_abilities_get_level_write_output_schema() {
+	$value_types = array( 'string', 'number', 'integer', 'boolean', 'null' );
+
+	return array(
+		'type'       => 'object',
+		'properties' => array(
+			'preview'    => array( 'type' => 'boolean' ),
+			'success'    => array( 'type' => 'boolean' ),
+			'status'     => array( 'type' => 'string' ),
+			'level_id'   => array( 'type' => 'integer' ),
+			'changes'    => array(
+				'type'  => 'array',
+				'items' => array(
+					'type'       => 'object',
+					'properties' => array(
+						'field' => array( 'type' => 'string' ),
+						'from'  => array( 'type' => $value_types ),
+						'to'    => array( 'type' => $value_types ),
+					),
+				),
+			),
+			'impact'     => array(
+				'type'       => 'object',
+				'properties' => array(
+					'active_members'                  => array( 'type' => 'integer' ),
+					'active_subscriptions'            => array( 'type' => 'integer' ),
+					'active_subscriptions_by_gateway' => array(
+						'type'                 => 'object',
+						'additionalProperties' => array( 'type' => 'integer' ),
+					),
+				),
+			),
+			'notes'      => array(
+				'type'  => 'array',
+				'items' => array( 'type' => 'string' ),
+			),
+			'confirm'    => array( 'type' => 'string' ),
+			'expires_at' => array( 'type' => 'string' ),
+			'error'      => array( 'type' => 'string' ),
+			'level'      => pmpro_abilities_get_level_schema(),
+			'message'    => array( 'type' => 'string' ),
+		),
+	);
+}
+
+/**
+ * Build the level create definition.
+ *
+ * @since TBD
+ *
+ * @return array
+ */
+function pmpro_abilities_get_level_create_definition() {
+	return array(
+		'label'               => __( 'Create Membership Level', 'paid-memberships-pro' ),
+		'description'         => __( 'Create a new membership level.', 'paid-memberships-pro' ) . ' ' . pmpro_abilities_get_level_write_description_rules(),
+		'category'            => 'pmpro',
+		'execute_callback'    => 'pmpro_abilities_execute_level_create',
+		'permission_callback' => 'pmpro_abilities_can_query_levels',
+		'input_schema'        => array(
+			'type'       => 'object',
+			'properties' => pmpro_abilities_get_level_write_properties(),
+			'required'   => array( 'name' ),
+		),
+		'output_schema'       => pmpro_abilities_get_level_write_output_schema(),
+		'meta'                => pmpro_abilities_get_public_meta(
+			array(
+				'readonly'    => false,
+				'destructive' => false,
+				'idempotent'  => false,
+			)
+		),
+	);
+}
+
+/**
+ * Build the level update definition.
+ *
+ * @since TBD
+ *
+ * @return array
+ */
+function pmpro_abilities_get_level_update_definition() {
+	return array(
+		'label'               => __( 'Update Membership Level', 'paid-memberships-pro' ),
+		'description'         => __( 'Update the settings of an existing membership level. Send level_id and only the fields to change.', 'paid-memberships-pro' ) . ' ' . pmpro_abilities_get_level_write_description_rules(),
+		'category'            => 'pmpro',
+		'execute_callback'    => 'pmpro_abilities_execute_level_update',
+		'permission_callback' => 'pmpro_abilities_can_query_levels',
+		'input_schema'        => array(
+			'type'       => 'object',
+			'properties' => array_merge(
+				array(
+					'level_id' => array(
+						'type'    => 'integer',
+						'minimum' => 1,
+					),
+				),
+				pmpro_abilities_get_level_write_properties()
+			),
+			'required'   => array( 'level_id' ),
+		),
+		'output_schema'       => pmpro_abilities_get_level_write_output_schema(),
+		'meta'                => pmpro_abilities_get_public_meta(
+			array(
+				'readonly'    => false,
+				'destructive' => false,
+				'idempotent'  => true,
+			)
+		),
+	);
+}
+
+/**
+ * Build the level delete definition.
+ *
+ * @since TBD
+ *
+ * @return array
+ */
+function pmpro_abilities_get_level_delete_definition() {
+	return array(
+		'label'               => __( 'Delete Membership Level', 'paid-memberships-pro' ),
+		'description'         => __( 'Delete a membership level that has no active members and no active subscriptions, along with its content restrictions, discount code links, and settings. Past membership history for the level is kept.', 'paid-memberships-pro' ) . ' ' . pmpro_abilities_get_level_write_description_rules(),
+		'category'            => 'pmpro',
+		'execute_callback'    => 'pmpro_abilities_execute_level_delete',
+		'permission_callback' => 'pmpro_abilities_can_query_levels',
+		'input_schema'        => array(
+			'type'       => 'object',
+			'properties' => array(
+				'level_id' => array(
+					'type'    => 'integer',
+					'minimum' => 1,
+				),
+				'confirm'  => array(
+					'type'        => 'string',
+					'description' => __( 'Token from the preview. Send it only after the person has approved the preview.', 'paid-memberships-pro' ),
+				),
+			),
+			'required'   => array( 'level_id' ),
+		),
+		'output_schema'       => pmpro_abilities_get_level_write_output_schema(),
+		'meta'                => pmpro_abilities_get_public_meta(
+			array(
+				'readonly'    => false,
+				'destructive' => true,
 				'idempotent'  => true,
 			)
 		),
@@ -1332,5 +1590,616 @@ function pmpro_abilities_execute_search_query( $input ) {
 		'query'   => (string) $input['query'],
 		'scope'   => (string) $input['scope'],
 		'results' => $results,
+	);
+}
+
+/**
+ * Get the writable field values of a level, or the defaults for a new level.
+ *
+ * @since TBD
+ *
+ * @param PMPro_Membership_Level|null $level Level object.
+ * @return array
+ */
+function pmpro_abilities_get_level_write_values( $level = null ) {
+	if ( empty( $level ) || empty( $level->id ) ) {
+		return array(
+			'name'              => '',
+			'description'       => '',
+			'confirmation'      => '',
+			'initial_payment'   => 0.0,
+			'billing_amount'    => 0.0,
+			'cycle_number'      => 0,
+			'cycle_period'      => '',
+			'billing_limit'     => 0,
+			'trial_amount'      => 0.0,
+			'trial_limit'       => 0,
+			'expiration_number' => 0,
+			'expiration_period' => '',
+			'allow_signups'     => true,
+			'group_id'          => 0,
+		);
+	}
+
+	return array(
+		'name'              => (string) $level->name,
+		'description'       => (string) $level->description,
+		'confirmation'      => (string) $level->confirmation,
+		'initial_payment'   => (float) $level->initial_payment,
+		'billing_amount'    => (float) $level->billing_amount,
+		'cycle_number'      => (int) $level->cycle_number,
+		'cycle_period'      => (string) $level->cycle_period,
+		'billing_limit'     => (int) $level->billing_limit,
+		'trial_amount'      => (float) $level->trial_amount,
+		'trial_limit'       => (int) $level->trial_limit,
+		'expiration_number' => (int) $level->expiration_number,
+		'expiration_period' => (string) $level->expiration_period,
+		'allow_signups'     => ! empty( $level->allow_signups ),
+		'group_id'          => (int) pmpro_get_group_id_for_level( $level->id ),
+	);
+}
+
+/**
+ * Clear and default dependent level fields the same way the level edit screen does on save.
+ *
+ * @since TBD
+ *
+ * @param array $values Level field values.
+ * @return array
+ */
+function pmpro_abilities_normalize_level_write_values( $values ) {
+	if ( $values['billing_amount'] <= 0 ) {
+		$values['billing_amount'] = 0.0;
+		$values['cycle_number']   = 0;
+		$values['cycle_period']   = '';
+		$values['billing_limit']  = 0;
+		$values['trial_amount']   = 0.0;
+		$values['trial_limit']    = 0;
+	} else {
+		if ( $values['cycle_number'] < 1 ) {
+			$values['cycle_number'] = 1;
+		}
+		if ( ! in_array( $values['cycle_period'], array( 'Day', 'Week', 'Month', 'Year' ), true ) ) {
+			$values['cycle_period'] = 'Month';
+		}
+		if ( $values['trial_limit'] < 1 ) {
+			$values['trial_amount'] = 0.0;
+			$values['trial_limit']  = 0;
+		}
+	}
+
+	if ( $values['expiration_number'] < 1 ) {
+		$values['expiration_number'] = 0;
+		$values['expiration_period'] = '';
+	} elseif ( ! in_array( $values['expiration_period'], array( 'Hour', 'Day', 'Week', 'Month', 'Year' ), true ) ) {
+		$values['expiration_period'] = 'Month';
+	}
+
+	return $values;
+}
+
+/**
+ * Merge, sanitize, and validate requested level fields over the current values.
+ *
+ * @since TBD
+ *
+ * @param array $current Current level field values.
+ * @param array $input   Ability input.
+ * @return array|WP_Error
+ */
+function pmpro_abilities_prepare_level_write_values( $current, $input ) {
+	global $allowedposttags;
+
+	$values = $current;
+
+	foreach ( array( 'name', 'description', 'confirmation' ) as $field ) {
+		if ( isset( $input[ $field ] ) ) {
+			$values[ $field ] = wp_kses( (string) $input[ $field ], $allowedposttags );
+		}
+	}
+
+	foreach ( array( 'initial_payment', 'billing_amount', 'trial_amount' ) as $field ) {
+		if ( isset( $input[ $field ] ) ) {
+			$values[ $field ] = max( 0.0, (float) $input[ $field ] );
+		}
+	}
+
+	foreach ( array( 'cycle_number', 'billing_limit', 'trial_limit', 'expiration_number' ) as $field ) {
+		if ( isset( $input[ $field ] ) ) {
+			$values[ $field ] = max( 0, (int) $input[ $field ] );
+		}
+	}
+
+	if ( isset( $input['cycle_period'] ) ) {
+		$values['cycle_period'] = pmpro_sanitize_with_safelist( (string) $input['cycle_period'], array( 'Day', 'Week', 'Month', 'Year' ) );
+	}
+
+	if ( isset( $input['expiration_period'] ) ) {
+		$values['expiration_period'] = pmpro_sanitize_with_safelist( (string) $input['expiration_period'], array( 'Hour', 'Day', 'Week', 'Month', 'Year' ) );
+	}
+
+	if ( isset( $input['allow_signups'] ) ) {
+		$values['allow_signups'] = rest_sanitize_boolean( $input['allow_signups'] );
+	}
+
+	if ( isset( $input['group_id'] ) ) {
+		if ( empty( pmpro_get_level_group( (int) $input['group_id'] ) ) ) {
+			return new WP_Error( 'pmpro_abilities_level_group_not_found', __( 'Level group not found.', 'paid-memberships-pro' ), array( 'status' => 404 ) );
+		}
+		$values['group_id'] = (int) $input['group_id'];
+	}
+
+	if ( '' === trim( wp_strip_all_tags( $values['name'] ) ) ) {
+		return new WP_Error( 'pmpro_abilities_level_name_required', __( 'A level name is required.', 'paid-memberships-pro' ), array( 'status' => 400 ) );
+	}
+
+	return pmpro_abilities_normalize_level_write_values( $values );
+}
+
+/**
+ * List the fields that differ between two sets of level values.
+ *
+ * @since TBD
+ *
+ * @param array $from Current values.
+ * @param array $to   Requested values.
+ * @return array
+ */
+function pmpro_abilities_get_level_changes( $from, $to ) {
+	$changes = array();
+	foreach ( $to as $field => $value ) {
+		if ( $from[ $field ] !== $value ) {
+			$changes[] = array(
+				'field' => $field,
+				'from'  => $from[ $field ],
+				'to'    => $value,
+			);
+		}
+	}
+
+	return $changes;
+}
+
+/**
+ * Count active members and active subscriptions for a level.
+ *
+ * @since TBD
+ *
+ * @param int $level_id Level ID.
+ * @return array
+ */
+function pmpro_abilities_get_level_impact( $level_id ) {
+	global $wpdb;
+
+	$impact = array(
+		'active_members'                  => 0,
+		'active_subscriptions'            => 0,
+		'active_subscriptions_by_gateway' => array(),
+	);
+
+	if ( ! empty( $level_id ) ) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Queries PMPro custom tables, which have no WordPress API or object cache layer.
+		$impact['active_members'] = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT user_id) FROM $wpdb->pmpro_memberships_users WHERE membership_id = %d AND status = 'active'", $level_id ) );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Queries PMPro custom tables, which have no WordPress API or object cache layer.
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT gateway, COUNT(*) AS total FROM $wpdb->pmpro_subscriptions WHERE membership_level_id = %d AND status = 'active' GROUP BY gateway", $level_id ) );
+		foreach ( $rows as $row ) {
+			$impact['active_subscriptions_by_gateway'][ (string) $row->gateway ] = (int) $row->total;
+			$impact['active_subscriptions'] += (int) $row->total;
+		}
+	}
+
+	// Encode an empty gateway list as a JSON object.
+	$impact['active_subscriptions_by_gateway'] = (object) $impact['active_subscriptions_by_gateway'];
+
+	return $impact;
+}
+
+/**
+ * Build plain-language notes about what a level change does and does not affect.
+ *
+ * @since TBD
+ *
+ * @param int   $level_id Level ID, or 0 for a new level.
+ * @param array $changes  Field changes.
+ * @param array $impact   Level impact counts.
+ * @param array $values   Requested level values.
+ * @return array
+ */
+function pmpro_abilities_get_level_change_notes( $level_id, $changes, $impact, $values ) {
+	$notes   = array();
+	$changed = wp_list_pluck( $changes, 'field' );
+
+	if ( ! empty( $level_id ) ) {
+		$billing_fields = array( 'initial_payment', 'billing_amount', 'cycle_number', 'cycle_period', 'billing_limit', 'trial_amount', 'trial_limit' );
+		if ( array_intersect( $billing_fields, $changed ) ) {
+			$notes[] = __( 'Price and billing changes apply to new checkouts only. Existing subscriptions keep billing the old amount at the payment gateway.', 'paid-memberships-pro' );
+			if ( $impact['active_subscriptions'] > 0 ) {
+				$notes[] = sprintf(
+					/* translators: %d: number of active subscriptions */
+					_n( '%d active subscription on this level will keep its current billing.', '%d active subscriptions on this level will keep their current billing.', $impact['active_subscriptions'], 'paid-memberships-pro' ),
+					$impact['active_subscriptions']
+				);
+			}
+		}
+
+		if ( array_intersect( array( 'expiration_number', 'expiration_period' ), $changed ) ) {
+			$notes[] = __( 'Expiration changes apply to new checkouts only. Existing members keep their current end dates.', 'paid-memberships-pro' );
+		}
+
+		if ( in_array( 'allow_signups', $changed, true ) && empty( $values['allow_signups'] ) ) {
+			$notes[] = __( 'New checkouts for this level will be turned off. Existing members keep the level.', 'paid-memberships-pro' );
+		}
+
+		$notes[] = __( 'Fields not listed in changes stay the same.', 'paid-memberships-pro' );
+	} elseif ( ! empty( $values['group_id'] ) ) {
+		$group = pmpro_get_level_group( $values['group_id'] );
+		if ( ! empty( $group ) ) {
+			$notes[] = sprintf(
+				/* translators: %s: level group name */
+				__( 'The new level will be added to the "%s" level group.', 'paid-memberships-pro' ),
+				$group->name
+			);
+		}
+	}
+
+	if ( $values['billing_amount'] > 0 && $values['expiration_number'] > 0 && ( empty( $level_id ) || array_intersect( array( 'billing_amount', 'expiration_number' ), $changed ) ) ) {
+		$notes[] = __( 'This level has both a recurring payment and an expiration. When a membership expires, its subscription is cancelled too. Usually only one of these is needed.', 'paid-memberships-pro' );
+	}
+
+	return $notes;
+}
+
+/**
+ * Get the current confirmation time bucket.
+ *
+ * @since TBD
+ *
+ * @return int
+ */
+function pmpro_abilities_get_level_confirm_bucket() {
+	return (int) floor( time() / ( 10 * MINUTE_IN_SECONDS ) );
+}
+
+/**
+ * Generate the confirm token for a level write.
+ *
+ * @since TBD
+ *
+ * @param string $ability  Ability name.
+ * @param int    $level_id Level ID, or 0 for a new level.
+ * @param array  $payload  Normalized requested changes.
+ * @param int    $bucket   Time bucket.
+ * @return string
+ */
+function pmpro_abilities_get_level_confirm_token( $ability, $level_id, $payload, $bucket ) {
+	$data = wp_json_encode( array( $ability, (int) $level_id, $payload, get_current_user_id(), (int) $bucket ) );
+
+	return hash_hmac( 'sha256', $data, wp_salt( 'auth' ) );
+}
+
+/**
+ * Check a confirm token against the current and previous time buckets.
+ *
+ * @since TBD
+ *
+ * @param mixed  $token    Token from the ability input.
+ * @param string $ability  Ability name.
+ * @param int    $level_id Level ID, or 0 for a new level.
+ * @param array  $payload  Normalized requested changes.
+ * @return bool
+ */
+function pmpro_abilities_verify_level_confirm_token( $token, $ability, $level_id, $payload ) {
+	if ( ! is_string( $token ) || '' === $token ) {
+		return false;
+	}
+
+	$bucket = pmpro_abilities_get_level_confirm_bucket();
+	foreach ( array( $bucket, $bucket - 1 ) as $check_bucket ) {
+		if ( hash_equals( pmpro_abilities_get_level_confirm_token( $ability, $level_id, $payload, $check_bucket ), $token ) ) {
+			return true;
+		}
+	}
+
+	return false;
+}
+
+/**
+ * Build a level write preview with a fresh confirm token.
+ *
+ * @since TBD
+ *
+ * @param string $ability  Ability name.
+ * @param int    $level_id Level ID, or 0 for a new level.
+ * @param array  $changes  Field changes.
+ * @param array  $impact   Level impact counts.
+ * @param array  $notes    Plain-language notes.
+ * @param array  $payload  Normalized requested changes.
+ * @param array  $input    Ability input.
+ * @return array
+ */
+function pmpro_abilities_build_level_preview( $ability, $level_id, $changes, $impact, $notes, $payload, $input ) {
+	$bucket  = pmpro_abilities_get_level_confirm_bucket();
+	$preview = array(
+		'preview'    => true,
+		'level_id'   => (int) $level_id,
+		'changes'    => $changes,
+		'impact'     => $impact,
+		'notes'      => $notes,
+		'confirm'    => pmpro_abilities_get_level_confirm_token( $ability, $level_id, $payload, $bucket ),
+		'expires_at' => gmdate( 'c', ( $bucket + 2 ) * 10 * MINUTE_IN_SECONDS ),
+		'message'    => __( 'Nothing has changed yet. Show this preview to the person and wait for their explicit yes before calling again with the same input and this confirm token.', 'paid-memberships-pro' ),
+	);
+
+	if ( ! empty( $input['confirm'] ) ) {
+		$preview['error'] = __( 'The confirm token does not match this change or has expired, so nothing was changed. The change differs from what was previewed. Show the person this new preview and ask again.', 'paid-memberships-pro' );
+	}
+
+	return $preview;
+}
+
+/**
+ * Copy level field values onto a level object.
+ *
+ * @since TBD
+ *
+ * @param PMPro_Membership_Level $level  Level object.
+ * @param array                  $values Level field values.
+ * @return void
+ */
+function pmpro_abilities_apply_level_write_values( $level, $values ) {
+	foreach ( $values as $field => $value ) {
+		if ( 'group_id' === $field ) {
+			continue;
+		}
+		$level->$field = 'allow_signups' === $field ? (int) $value : $value;
+	}
+}
+
+/**
+ * Delete a level and its non-historical relationships while keeping membership history.
+ *
+ * @since TBD
+ *
+ * @param int $level_id Level ID.
+ * @return bool
+ */
+function pmpro_abilities_delete_level_keep_history( $level_id ) {
+	global $wpdb;
+
+	$level_id = (int) $level_id;
+
+	do_action( 'pmpro_delete_membership_level', $level_id );
+
+	$relationships_deleted = pmpro_delete_membership_level_relationships( $level_id );
+
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Queries PMPro custom tables, which have no WordPress API or object cache layer.
+	$level_deleted = $wpdb->delete( $wpdb->pmpro_membership_levels, array( 'id' => $level_id ), array( '%d' ) );
+
+	return false !== $relationships_deleted && ! empty( $level_deleted );
+}
+
+/**
+ * Load a level for writing.
+ *
+ * @since TBD
+ *
+ * @param int $level_id Level ID.
+ * @return PMPro_Membership_Level|WP_Error
+ */
+function pmpro_abilities_get_level_for_write( $level_id ) {
+	global $wpdb;
+
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Queries PMPro custom tables, which have no WordPress API or object cache layer.
+	$exists = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $wpdb->pmpro_membership_levels WHERE id = %d LIMIT 1", (int) $level_id ) );
+	if ( empty( $exists ) ) {
+		return new WP_Error( 'pmpro_abilities_level_not_found', __( 'Membership level not found.', 'paid-memberships-pro' ), array( 'status' => 404 ) );
+	}
+
+	return new PMPro_Membership_Level( (int) $level_id );
+}
+
+/**
+ * Execute level create.
+ *
+ * @since TBD
+ *
+ * @param array $input Ability input.
+ * @return array|WP_Error
+ */
+function pmpro_abilities_execute_level_create( $input ) {
+	if ( ! defined( 'PMPRO_VERSION' ) ) {
+		return new WP_Error( 'pmpro_abilities_missing_pmpro', __( 'Paid Memberships Pro is not active.', 'paid-memberships-pro' ), array( 'status' => 503 ) );
+	}
+
+	$ability = 'pmpro/level-create';
+	$input   = pmpro_abilities_parse_input( $input );
+	$values  = pmpro_abilities_prepare_level_write_values( pmpro_abilities_get_level_write_values(), $input );
+	if ( is_wp_error( $values ) ) {
+		return $values;
+	}
+
+	if ( empty( $values['group_id'] ) ) {
+		$groups             = pmpro_get_level_groups_in_order();
+		$values['group_id'] = empty( $groups ) ? 0 : (int) reset( $groups )->id;
+	}
+
+	$changes = array();
+	foreach ( $values as $field => $value ) {
+		$changes[] = array(
+			'field' => $field,
+			'from'  => null,
+			'to'    => $value,
+		);
+	}
+
+	$impact = pmpro_abilities_get_level_impact( 0 );
+
+	if ( ! pmpro_abilities_verify_level_confirm_token( isset( $input['confirm'] ) ? $input['confirm'] : '', $ability, 0, $changes ) ) {
+		$notes = pmpro_abilities_get_level_change_notes( 0, $changes, $impact, $values );
+		return pmpro_abilities_build_level_preview( $ability, 0, $changes, $impact, $notes, $changes, $input );
+	}
+
+	$level = new PMPro_Membership_Level();
+	pmpro_abilities_apply_level_write_values( $level, $values );
+	$level->save();
+
+	if ( empty( $level->id ) ) {
+		return new WP_Error( 'pmpro_abilities_level_create_failed', __( 'PMPro could not create the membership level.', 'paid-memberships-pro' ), array( 'status' => 500 ) );
+	}
+
+	if ( ! empty( $values['group_id'] ) ) {
+		pmpro_add_level_to_group( $level->id, $values['group_id'] );
+	}
+
+	return array(
+		'preview'  => false,
+		'success'  => true,
+		'status'   => 'created',
+		'level_id' => (int) $level->id,
+		'changes'  => $changes,
+		'level'    => pmpro_abilities_normalize_level( new PMPro_Membership_Level( $level->id ) ),
+		'message'  => __( 'Membership level created.', 'paid-memberships-pro' ),
+	);
+}
+
+/**
+ * Execute level update.
+ *
+ * @since TBD
+ *
+ * @param array $input Ability input.
+ * @return array|WP_Error
+ */
+function pmpro_abilities_execute_level_update( $input ) {
+	if ( ! defined( 'PMPRO_VERSION' ) ) {
+		return new WP_Error( 'pmpro_abilities_missing_pmpro', __( 'Paid Memberships Pro is not active.', 'paid-memberships-pro' ), array( 'status' => 503 ) );
+	}
+
+	$ability = 'pmpro/level-update';
+	$input   = pmpro_abilities_parse_input( $input );
+	$level   = pmpro_abilities_get_level_for_write( (int) $input['level_id'] );
+	if ( is_wp_error( $level ) ) {
+		return $level;
+	}
+
+	$current = pmpro_abilities_get_level_write_values( $level );
+	if ( ! array_intersect_key( $input, $current ) ) {
+		return new WP_Error( 'pmpro_abilities_level_no_fields', __( 'Provide at least one level field to change.', 'paid-memberships-pro' ), array( 'status' => 400 ) );
+	}
+
+	$values = pmpro_abilities_prepare_level_write_values( $current, $input );
+	if ( is_wp_error( $values ) ) {
+		return $values;
+	}
+
+	$level_id = (int) $level->id;
+	$changes  = pmpro_abilities_get_level_changes( pmpro_abilities_normalize_level_write_values( $current ), $values );
+
+	if ( empty( $changes ) ) {
+		return array(
+			'preview'  => false,
+			'success'  => true,
+			'status'   => 'unchanged',
+			'level_id' => $level_id,
+			'changes'  => array(),
+			'level'    => pmpro_abilities_normalize_level( $level ),
+			'message'  => __( 'The level already has these values. Nothing was changed.', 'paid-memberships-pro' ),
+		);
+	}
+
+	$impact = pmpro_abilities_get_level_impact( $level_id );
+
+	if ( ! pmpro_abilities_verify_level_confirm_token( isset( $input['confirm'] ) ? $input['confirm'] : '', $ability, $level_id, $changes ) ) {
+		$notes = pmpro_abilities_get_level_change_notes( $level_id, $changes, $impact, $values );
+		return pmpro_abilities_build_level_preview( $ability, $level_id, $changes, $impact, $notes, $changes, $input );
+	}
+
+	pmpro_abilities_apply_level_write_values( $level, $values );
+	$level->save();
+
+	if ( in_array( 'group_id', wp_list_pluck( $changes, 'field' ), true ) ) {
+		pmpro_add_level_to_group( $level_id, $values['group_id'] );
+	}
+
+	return array(
+		'preview'  => false,
+		'success'  => true,
+		'status'   => 'updated',
+		'level_id' => $level_id,
+		'changes'  => $changes,
+		'level'    => pmpro_abilities_normalize_level( new PMPro_Membership_Level( $level_id ) ),
+		'message'  => __( 'Membership level updated. Existing members and subscriptions were not changed.', 'paid-memberships-pro' ),
+	);
+}
+
+/**
+ * Execute level delete.
+ *
+ * @since TBD
+ *
+ * @param array $input Ability input.
+ * @return array|WP_Error
+ */
+function pmpro_abilities_execute_level_delete( $input ) {
+	if ( ! defined( 'PMPRO_VERSION' ) ) {
+		return new WP_Error( 'pmpro_abilities_missing_pmpro', __( 'Paid Memberships Pro is not active.', 'paid-memberships-pro' ), array( 'status' => 503 ) );
+	}
+
+	$ability = 'pmpro/level-delete';
+	$input   = pmpro_abilities_parse_input( $input );
+	$level   = pmpro_abilities_get_level_for_write( (int) $input['level_id'] );
+	if ( is_wp_error( $level ) ) {
+		return $level;
+	}
+
+	$level_id = (int) $level->id;
+	$impact   = pmpro_abilities_get_level_impact( $level_id );
+
+	if ( $impact['active_members'] > 0 || $impact['active_subscriptions'] > 0 ) {
+		return new WP_Error(
+			'pmpro_abilities_level_in_use',
+			sprintf(
+				/* translators: 1: number of active members, 2: number of active subscriptions */
+				__( 'This level cannot be deleted while it has active members (%1$d) or active subscriptions (%2$d). Move those members to another level or cancel their memberships first. To stop new signups without deleting, use pmpro/level-update to set allow_signups to false.', 'paid-memberships-pro' ),
+				$impact['active_members'],
+				$impact['active_subscriptions']
+			),
+			array(
+				'status' => 409,
+				'impact' => $impact,
+			)
+		);
+	}
+
+	$changes = array(
+		array(
+			'field' => 'level',
+			'from'  => (string) $level->name,
+			'to'    => null,
+		),
+	);
+	$payload = pmpro_abilities_get_level_write_values( $level );
+
+	if ( ! pmpro_abilities_verify_level_confirm_token( isset( $input['confirm'] ) ? $input['confirm'] : '', $ability, $level_id, $payload ) ) {
+		$notes = array(
+			__( 'Deleting removes the level and its content restrictions, discount code links, level group assignment, and level settings. This cannot be undone.', 'paid-memberships-pro' ),
+			__( 'Past membership history and orders for this level are kept.', 'paid-memberships-pro' ),
+			__( 'To keep the level but stop new signups, use pmpro/level-update to set allow_signups to false instead.', 'paid-memberships-pro' ),
+		);
+		return pmpro_abilities_build_level_preview( $ability, $level_id, $changes, $impact, $notes, $payload, $input );
+	}
+
+	if ( ! pmpro_abilities_delete_level_keep_history( $level_id ) ) {
+		return new WP_Error( 'pmpro_abilities_level_delete_failed', __( 'PMPro could not delete the membership level.', 'paid-memberships-pro' ), array( 'status' => 500 ) );
+	}
+
+	return array(
+		'preview'  => false,
+		'success'  => true,
+		'status'   => 'deleted',
+		'level_id' => $level_id,
+		'changes'  => $changes,
+		'message'  => __( 'Membership level deleted. Past membership history for this level was kept.', 'paid-memberships-pro' ),
 	);
 }
