@@ -216,7 +216,7 @@ $subscription = $order->get_subscription();
 									);
 								?>
 								<?php
-									if ( ! empty( $order->billing->name ) ) {
+									if ( ! empty( $order->billing->name ) && ! empty( $order->user ) ) {
 										echo '<p>' . esc_html(
 											sprintf(
 												// translators: 1: user display name, 2: user email
