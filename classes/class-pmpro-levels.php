@@ -193,6 +193,8 @@ class PMPro_Membership_Level{
 	/**
 	 * Count the active members and active subscriptions for this level.
 	 *
+	 * Like the Members List, memberships of users who were deleted from WordPress are not counted.
+	 *
 	 * @since TBD
 	 *
 	 * @return array {
@@ -204,7 +206,7 @@ class PMPro_Membership_Level{
 		global $wpdb;
 
 		return array(
-			'members'       => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT( DISTINCT user_id ) FROM $wpdb->pmpro_memberships_users WHERE membership_id = %d AND status = 'active'", $this->id ) ),
+			'members'       => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT( DISTINCT mu.user_id ) FROM $wpdb->pmpro_memberships_users mu INNER JOIN $wpdb->users u ON mu.user_id = u.ID WHERE mu.membership_id = %d AND mu.status = 'active'", $this->id ) ),
 			'subscriptions' => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $wpdb->pmpro_subscriptions WHERE membership_level_id = %d AND status = 'active'", $this->id ) ),
 		);
 	}
