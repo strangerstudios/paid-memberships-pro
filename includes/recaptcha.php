@@ -182,8 +182,8 @@ add_action( 'pmpro_after_update_billing', 'pmpro_after_checkout_reset_recaptcha'
 function pmpro_failed_payment_reset_recaptcha( $order ) {
 	// Stripe fails on purpose when the card needs authentication, then resubmits the form after the customer authenticates. Keep the flag for that resubmission.
 	// The flag also stays set if the customer abandons authentication and tries another card. Loading reCAPTCHA on this page would get in the way of the resubmission, so we accept that gap.
-	$payment_intent = $order->stripe_payment_intent;
-	if ( ! empty( $payment_intent ) && 'requires_action' === $payment_intent->status ) {
+	$intent = empty( $order->stripe_payment_intent ) ? $order->stripe_setup_intent : $order->stripe_payment_intent;
+	if ( ! empty( $intent ) && 'requires_action' === $intent->status ) {
 		return;
 	}
 
