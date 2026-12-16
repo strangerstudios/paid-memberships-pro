@@ -388,6 +388,9 @@
 	 * settings. If list_currency is missing, invoice_list_amount is taken to be in the
 	 * currency of this site, so that good sales still complete on those accounts.
 	 *
+	 * If this sale already completed the order, the notification is for a later payment
+	 * and its amount is not compared with the order.
+	 *
 	 * @since TBD
 	 *
 	 * @param MemberOrder $morder  The order named in the notification.
@@ -397,6 +400,12 @@
 	function pmpro_twocheckoutNotificationMatchesOrder( $morder, $sale_id ) {
 		if ( ! pmpro_twocheckoutSaleMatchesOrder( $morder, $sale_id ) ) {
 			return false;
+		}
+
+		// If this sale already completed the order, this is a later payment for it, which can be less than the order total.
+		if ( 'success' === $morder->status && (string) $sale_id === (string) $morder->payment_transaction_id ) {
+			inslog( '2Checkout sale #' . $sale_id . ' already completed order (' . $morder->code . '). The amount was not checked.' );
+			return true;
 		}
 
 		$list_amount   = pmpro_getParam( 'invoice_list_amount', 'REQUEST' );
