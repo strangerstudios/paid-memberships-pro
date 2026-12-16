@@ -88,7 +88,7 @@ function pmpro_dashboard_report_recent_members_callback() {
 							</strong>
 						</td>
 						<td><?php echo esc_html( $auser->membership ); ?></td>
-						<td><?php echo esc_html( date_i18n( get_option( 'date_format' ), strtotime( get_date_from_gmt( $theuser->user_registered ), current_time( 'timestamp' ) ) ) ); ?></td>
+						<td><?php echo esc_html( pmpro_format_user_registered_date( $theuser ) ); ?></td>
 					</tr>
 					<?php
 				}
