@@ -12,21 +12,21 @@ $check_gateway_label = get_option( 'pmpro_check_gateway_label' ) ? get_option( '
 // Default email templates.
 $pmpro_email_templates_defaults = array(
 	'default' => array(
-		'subject' => esc_html__( "An email from !!sitename!!", 'paid-memberships-pro' ),
+		'subject' => esc_html__( 'An email from {{ sitename }}', 'paid-memberships-pro' ),
 		'description' => esc_html__( 'Default Email', 'paid-memberships-pro'),
-		'body' => esc_html__( '!!body!!', 'paid-memberships-pro' ),
+		'body' => esc_html__( '{{ body }}', 'paid-memberships-pro' ),
 		'help_text' => esc_html__( 'This email is sent when there is a general message that needs to be communicated to the site administrator.', 'paid-memberships-pro' )
 	),
 	'footer' => array(
 		'subject' => '',
 		'description' => esc_html__( 'Email Footer', 'paid-memberships-pro'),
-		'body' => wp_kses_post( '<p>' . esc_html__( 'Respectfully,', 'paid-memberships-pro' ) . '<br />!!sitename!! </p>' ),
+		'body' => wp_kses_post( '<p>' . esc_html__( 'Respectfully,', 'paid-memberships-pro' ) . '<br />{{ sitename }}</p>' ),
 		'help_text' => esc_html__( 'This is the closing message included in every email sent to members and the site administrator through Paid Memberships Pro.', 'paid-memberships-pro' )
 	),
 	'header' => array(
 		'subject'     => '',
 		'description' => esc_html__( 'Email Header', 'paid-memberships-pro'),
-		'body' => wp_kses_post( sprintf( '<p>%s</p>', esc_html__( 'Dear !!header_name!!,', 'paid-memberships-pro' ) ) ),
+		'body' => wp_kses_post( sprintf( '<p>%s</p>', esc_html__( 'Dear {{ header_name }},', 'paid-memberships-pro' ) ) ),
 		'help_text' => esc_html__( 'This is the opening message included in every email sent to members and the site administrator through Paid Memberships Pro.', 'paid-memberships-pro' )
 	),
 );

@@ -29,8 +29,8 @@ if ( ! empty( $_REQUEST['pmpro_order'] ) ) {
 		// setting it whenever a token order is passed in the URL and requires addtional payment steps.
 		$pmpro_review = $order_obj;
 
-		// If the order is not for the current user or the order is in error status, redirect to the account page.
-		if ( $current_user->ID != $pmpro_review->user_id || 'error' === $pmpro_review->status ) {
+		// If the order is not for the current user or is not a token order or an already submitted one, redirect to the account page.
+		if ( $current_user->ID != $pmpro_review->user_id || ! in_array( $pmpro_review->status, array( 'token', 'success', 'pending' ), true ) ) {
 			wp_redirect( pmpro_url( 'account' ) ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- pmpro_url() is filterable (e.g. Network Subsite points it at another domain) and is empty when the page is not set; wp_safe_redirect() would drop offsite targets and send members to wp-admin.
 			exit;
 		}
@@ -43,7 +43,23 @@ if ( ! empty( $_REQUEST['pmpro_order'] ) ) {
 			exit;
 		}
 
+		// What is being purchased comes from the data saved with the order. From this request, only keep the fields
+		// needed to submit this page and the values that PayPal adds when sending the user back to it.
+		$_REQUEST = array_intersect_key( $_REQUEST, array_flip( array_merge( pmpro_get_sensitive_checkout_request_vars(), array( 'javascriptok', 'pmpro_order', 'token', 'PayerID', 'confirm' ) ) ) );
 		pmpro_pull_checkout_data_from_order( $pmpro_review );
+
+		// If we don't know what was purchased or the level has since been deleted, redirect to the account page.
+		// An order without a membership level has items instead, which are checked below.
+		if ( ! empty( $pmpro_review->membership_id ) && ( empty( $pmpro_review->membership_level->id ) || empty( pmpro_getLevel( $pmpro_review->membership_level->id ) ) ) ) {
+			wp_redirect( pmpro_url( 'account' ) ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- pmpro_url() is filterable (e.g. Network Subsite points it at another domain) and is empty when the page is not set; wp_safe_redirect() would drop offsite targets and send members to wp-admin.
+			exit;
+		}
+
+		// Checkout code looks up the level several times. Always give it the level that was saved with the order, if any.
+		$pmpro_review_level = empty( $pmpro_review->membership_id ) ? null : clone $pmpro_review->membership_level;
+		add_filter( 'pmpro_checkout_level', function() use ( $pmpro_review_level ) {
+			return empty( $pmpro_review_level ) ? null : clone $pmpro_review_level;
+		}, PHP_INT_MAX );
 	} else {
 		// This is an invalid order. Redirect to the account page.
 		wp_redirect( pmpro_url( 'account' ) ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- pmpro_url() is filterable (e.g. Network Subsite points it at another domain) and is empty when the page is not set; wp_safe_redirect() would drop offsite targets and send members to wp-admin.

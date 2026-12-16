@@ -608,6 +608,9 @@ function pmpro_userfields_prep_click_events() {
 		if (jQuery.inArray(fieldtype, defaulttypes) > -1) {
 			fielddefault.show();
 		}
+
+		// Show the date format hint for the default value on date fields.
+		fielddefault.find('.pmpro_userfield-field-setting_default-date-hint').toggle(fieldtype === 'date');
 	});
 
 	// Suggest name after leaving label field.
@@ -1585,7 +1588,9 @@ jQuery(document).ready(function ($) {
 	}
 
 	function startExport($btn){
-		if(($btn.attr('data-status')||'idle') !== 'idle'){ return; }
+		// Allow starting from idle or retrying after an error.
+		var currentStatus = $btn.attr('data-status') || 'idle';
+		if(currentStatus !== 'idle' && currentStatus !== 'error' && currentStatus !== 'error_start'){ return; }
 		var type = $btn.data('type') || 'members';
 		var filters = $btn.data('filters') || {};
 		if (typeof filters === 'string') { try { filters = JSON.parse(filters); } catch(e){ filters = {}; } }
@@ -1599,8 +1604,12 @@ jQuery(document).ready(function ($) {
 			headers: { 'Content-Type':'application/json', 'X-WP-Nonce': nonce },
 			body: JSON.stringify(payload)
 		}).then(function(r){ return r.json(); }).then(function(data){
-			if(data && data.error){
+			// PMPro returns { error }; WordPress REST errors (e.g. expired nonce) return { code, message }.
+			var errorMessage = data && ( data.error || ( data.code && data.message ) );
+			if(errorMessage){
 				setButtonStateKey($btn, 'error_start');
+				// Show the server's message (e.g. no records match the current filters).
+				if(typeof errorMessage === 'string'){ $btn.text(errorMessage); }
 				return;
 			}
 			$btn.attr('data-export-id', data.export_id || '');
@@ -1675,8 +1684,12 @@ jQuery(document).ready(function ($) {
 		var statusUrlBase = $btn.data('statusUrl') || ($btn.data('status-url')) || (window.wpApiSettings && wpApiSettings.root ? (wpApiSettings.root + 'pmpro/v1/export/status') : null);
 		var nonce = $btn.data('nonce') || (window.wpApiSettings && wpApiSettings.nonce);
 		if(!statusUrlBase || !nonce){ return; }
+		// Only resume an export that was started with this page's filters.
+		var filters = $btn.data('filters') || {};
+		if (typeof filters === 'string') { try { filters = JSON.parse(filters); } catch(e){ filters = {}; } }
 		var url = new URL(statusUrlBase);
 		url.searchParams.set('type', type);
+		url.searchParams.set('filters', JSON.stringify(filters));
 		fetch(url.toString(), { headers: { 'X-WP-Nonce': nonce } })
 			.then(function(r){ return r.json(); })
 			.then(function(data){
@@ -2027,4 +2040,54 @@ jQuery( function ( $ ) {
 	// .trigger( 'change' ) so dependent elements update.
 	$( document ).on( 'change input', 'input, select, textarea', pmproApplyDepends );
 	pmproApplyDepends();
+} );
+
+/**
+ * Copy-to-clipboard buttons output by pmpro_get_copy_button().
+ */
+jQuery( function ( $ ) {
+	// The Clipboard API is only available in secure contexts (HTTPS or localhost).
+	function pmproCopyWithTextarea( text, button ) {
+		var textarea = document.createElement( 'textarea' );
+		var copied = false;
+		textarea.value = text;
+		textarea.setAttribute( 'readonly', '' );
+		textarea.style.position = 'fixed';
+		textarea.style.opacity = '0';
+		document.body.appendChild( textarea );
+		textarea.select();
+		try {
+			copied = document.execCommand( 'copy' );
+		} catch ( e ) {
+			copied = false;
+		}
+		document.body.removeChild( textarea );
+		button.focus();
+		return copied ? Promise.resolve() : Promise.reject();
+	}
+
+	$( document ).on( 'click', '.pmpro_copy_button', function () {
+		var button = this;
+		var text = button.getAttribute( 'data-pmpro-copy' );
+		var copy;
+
+		if ( navigator.clipboard && window.isSecureContext ) {
+			copy = navigator.clipboard.writeText( text ).catch( function () {
+				return pmproCopyWithTextarea( text, button );
+			} );
+		} else {
+			copy = pmproCopyWithTextarea( text, button );
+		}
+
+		copy.then( function () {
+			button.classList.add( 'is-copied' );
+			wp.a11y.speak( pmpro.copy_success_text );
+			clearTimeout( button.pmproCopyTimer );
+			button.pmproCopyTimer = setTimeout( function () {
+				button.classList.remove( 'is-copied' );
+			}, 2000 );
+		}, function () {
+			wp.a11y.speak( pmpro.copy_failed_text, 'assertive' );
+		} );
+	} );
 } );

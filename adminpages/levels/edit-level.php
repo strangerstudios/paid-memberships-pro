@@ -737,6 +737,7 @@ if (!empty($page_msg)) { ?>
 				'type'           => 'checkbox',
 				'value'          => $level->id && ! $level->allow_signups,
 				'checkbox_label' => __( 'Hide this level from the membership levels page and disable registration.', 'paid-memberships-pro' ),
+				'description'    => __( 'People can still check out for this level with a discount code assigned to it.', 'paid-memberships-pro' ),
 			),
 			array(
 				'hook' => 'pmpro_membership_level_after_other_settings',

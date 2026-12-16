@@ -59,6 +59,9 @@
 		if( ! empty ( $morder ) && ! empty ( $morder->status ) && $morder->status === 'success' ) {
 			inslog( "Checkout was already processed (" . $morder->code . "). Ignoring this request." );
 		}
+		elseif ( ! pmpro_twocheckoutReturnMatchesOrder( $morder, $order_number, pmpro_getParam( 'total', 'REQUEST' ) ) ) {
+			inslog( "ERROR: The return for 2Checkout sale #" . $order_number . " does not match order (" . $morder->code . "). The order was not processed." );
+		}
 		elseif (pmpro_insChangeMembershipLevel( $order_number, $morder ) ) {
 			inslog( "Checkout processed (" . $morder->code . ") success!" );
 		}
@@ -82,6 +85,9 @@
 		if( ! empty ( $morder ) && ! empty ( $morder->status ) && $morder->status === 'success' ) {
 			inslog( "Checkout was already processed (" . $morder->code . "). Ignoring this request." );
 		}
+		elseif ( ! pmpro_twocheckoutNotificationMatchesOrder( $morder, $txn_id ) ) {
+			inslog( "ERROR: 2Checkout sale #" . $txn_id . " does not match order (" . $morder->code . "). The order was not processed." );
+		}
 		elseif (pmpro_insChangeMembershipLevel( $txn_id, $morder ) ) {
 			inslog( "Checkout processed (" . $morder->code . ") success!" );
 
@@ -104,7 +110,10 @@
 			$morder->getUser();
 
 			//update membership
-			if( pmpro_insChangeMembershipLevel( $txn_id, $morder ) ) {
+			if ( ! pmpro_twocheckoutNotificationMatchesOrder( $morder, $txn_id ) ) {
+				inslog( "ERROR: 2Checkout sale #" . $txn_id . " does not match order (" . $morder->code . "). The order was not processed." );
+			}
+			elseif( pmpro_insChangeMembershipLevel( $txn_id, $morder ) ) {
 				inslog( "Checkout processed (" . $morder->code . ") success!" );
 
 				//hook for successful subscription payments
@@ -270,6 +279,166 @@
 		$r = apply_filters('pmpro_twocheckout_validate', $r, $check);
 
 		return $r;
+	}
+
+	/**
+	 * Check that a 2Checkout sale can be used to complete an order.
+	 *
+	 * The order must be a 2Checkout order, and the sale must not be on another
+	 * order already. The sale is locked until this request ends, so that
+	 * requests for the same sale are checked one at a time.
+	 *
+	 * @since 3.9.4
+	 *
+	 * @param MemberOrder $morder  The order to complete.
+	 * @param string      $sale_id The 2Checkout sale number.
+	 * @return bool True if the sale can be used to complete the order.
+	 */
+	function pmpro_twocheckoutSaleMatchesOrder( $morder, $sale_id ) {
+		global $wpdb;
+
+		// The order must exist and must have been sent to 2Checkout.
+		if ( empty( $morder->id ) || 'twocheckout' !== $morder->gateway ) {
+			inslog( 'ERROR: The order was not found or is not a 2Checkout order.' );
+			return false;
+		}
+
+		if ( empty( $sale_id ) ) {
+			inslog( 'ERROR: No 2Checkout sale number was sent.' );
+			return false;
+		}
+
+		// Wait for any other request for this sale to finish, so that two requests can't both pass the check below. MySQL releases the lock when this request ends.
+		$lock = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK( %s, 10 )', 'pmpro_2co_' . md5( $sale_id ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A database lock has no WordPress API.
+		if ( '1' !== (string) $lock ) {
+			inslog( 'ERROR: Could not lock 2Checkout sale #' . $sale_id . '.' );
+			return false;
+		}
+
+		// The sale must not have been used for another order already.
+		$other_order_id = $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Reads a PMPro custom table with no WordPress API.
+			$wpdb->prepare(
+				"SELECT id FROM $wpdb->pmpro_membership_orders WHERE gateway = 'twocheckout' AND id <> %d AND ( payment_transaction_id = %s OR subscription_transaction_id = %s ) LIMIT 1",
+				$morder->id,
+				$sale_id,
+				$sale_id
+			)
+		);
+		if ( ! empty( $other_order_id ) ) {
+			inslog( 'ERROR: 2Checkout sale #' . $sale_id . ' was already used for order ID ' . $other_order_id . '.' );
+			return false;
+		}
+
+		return true;
+	}
+
+	/**
+	 * Check that a return from 2Checkout belongs to the order that it names.
+	 *
+	 * 2Checkout signs the sale number and the total of a return, but not the
+	 * order code. Without these checks, the return for one sale could be used
+	 * to complete a different order.
+	 *
+	 * @since 3.9.4
+	 *
+	 * @param MemberOrder $morder       The order named in the return.
+	 * @param string      $order_number The 2Checkout sale number from the return.
+	 * @param string      $total        The total from the return.
+	 * @return bool True if the return can be used to complete the order.
+	 */
+	function pmpro_twocheckoutReturnMatchesOrder( $morder, $order_number, $total ) {
+		if ( ! pmpro_twocheckoutSaleMatchesOrder( $morder, $order_number ) ) {
+			return false;
+		}
+
+		// Demo sales are not signed with their sale number, so only accept them for sandbox orders. This also means the check for a sale that was already used can't be relied on for demo returns.
+		if ( 'Y' === pmpro_getParam( 'demo', 'REQUEST' ) && ! in_array( $morder->gateway_environment, array( 'sandbox', 'beta-sandbox' ), true ) ) {
+			inslog( 'ERROR: A demo sale can not complete a live order.' );
+			return false;
+		}
+
+		// The sale must be in the site's currency.
+		if ( ! pmpro_twocheckoutCurrencyMatchesSite( pmpro_getParam( 'currency_code', 'REQUEST' ) ) ) {
+			inslog( 'ERROR: The currency of the sale (' . pmpro_getParam( 'currency_code', 'REQUEST' ) . ') is not the currency of this site.' );
+			return false;
+		}
+
+		// The sale must cover the order total.
+		if ( pmpro_round_price( $total ) < pmpro_round_price( $morder->total ) ) {
+			inslog( 'ERROR: The total of the sale (' . $total . ') is less than the order total (' . $morder->total . ').' );
+			return false;
+		}
+
+		return true;
+	}
+
+	/**
+	 * Check that a 2Checkout notification for a first payment belongs to the order that it names and covers it.
+	 *
+	 * The price and currency are sent to 2Checkout in the purchase URL, so a buyer
+	 * can change them before paying. The amount and currency that 2Checkout
+	 * reports for the sale are checked against the order here.
+	 *
+	 * 2Checkout reports the amount in the seller's currency (invoice_list_amount and
+	 * list_currency) and in the customer's currency (invoice_cust_amount and
+	 * cust_currency). Either one can cover the order, as long as it is in the
+	 * currency of this site.
+	 *
+	 * 2Checkout only sends the parameters that are turned on in the account's INS
+	 * settings. If list_currency is missing, invoice_list_amount is taken to be in the
+	 * currency of this site, so that good sales still complete on those accounts.
+	 *
+	 * If this sale already completed the order, the notification is for a later payment
+	 * and its amount is not compared with the order.
+	 *
+	 * @since 3.9.5
+	 *
+	 * @param MemberOrder $morder  The order named in the notification.
+	 * @param string      $sale_id The 2Checkout sale number from the notification.
+	 * @return bool True if the notification can be used to complete the order.
+	 */
+	function pmpro_twocheckoutNotificationMatchesOrder( $morder, $sale_id ) {
+		if ( ! pmpro_twocheckoutSaleMatchesOrder( $morder, $sale_id ) ) {
+			return false;
+		}
+
+		// If this sale already completed the order, this is a later payment for it, which can be less than the order total.
+		if ( 'success' === $morder->status && (string) $sale_id === (string) $morder->payment_transaction_id ) {
+			inslog( '2Checkout sale #' . $sale_id . ' already completed order (' . $morder->code . '). The amount was not checked.' );
+			return true;
+		}
+
+		$list_amount   = pmpro_getParam( 'invoice_list_amount', 'REQUEST' );
+		$list_currency = pmpro_getParam( 'list_currency', 'REQUEST' );
+		$cust_amount   = pmpro_getParam( 'invoice_cust_amount', 'REQUEST' );
+		$cust_currency = pmpro_getParam( 'cust_currency', 'REQUEST' );
+		$order_total   = pmpro_round_price( $morder->total );
+
+		$list_covers_order = '' !== $list_amount && pmpro_twocheckoutCurrencyMatchesSite( $list_currency ) && pmpro_round_price( $list_amount ) >= $order_total;
+		$cust_covers_order = '' !== $cust_amount && '' !== $cust_currency && pmpro_twocheckoutCurrencyMatchesSite( $cust_currency ) && pmpro_round_price( $cust_amount ) >= $order_total;
+
+		if ( ! $list_covers_order && ! $cust_covers_order ) {
+			inslog( 'ERROR: The sale does not cover the order total (' . $morder->total . ') in the currency of this site. invoice_list_amount: ' . $list_amount . ' ' . $list_currency . ', invoice_cust_amount: ' . $cust_amount . ' ' . $cust_currency . '. If the amounts are empty, turn on these parameters in the 2Checkout INS settings.' );
+			return false;
+		}
+
+		return true;
+	}
+
+	/**
+	 * Check that a currency sent by 2Checkout is the currency of this site.
+	 *
+	 * The currency is only checked when 2Checkout sends one.
+	 *
+	 * @since 3.9.5
+	 *
+	 * @param string $currency The currency code from the request.
+	 * @return bool True if no currency was sent or it matches the site's currency.
+	 */
+	function pmpro_twocheckoutCurrencyMatchesSite( $currency ) {
+		global $pmpro_currency;
+
+		return empty( $currency ) || strtoupper( $currency ) === strtoupper( $pmpro_currency );
 	}
 
 	/*

@@ -4,11 +4,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Enqueue frontend JavaScript and CSS
+ * Enqueue the frontend base and style variation stylesheets.
+ *
+ * Used on the frontend and in the block editor, so blocks that render
+ * PMPro markup look the same in both.
+ *
+ * @since 3.9.2
  */
-function pmpro_enqueue_scripts() {
-	global $pmpro_level, $pmpro_pages;
-
+function pmpro_enqueue_frontend_styles() {
 	// Load the base stylesheet.
 	wp_enqueue_style( 'pmpro_frontend_base', plugins_url( 'css/frontend/base.css', dirname(__FILE__) ), array(), PMPRO_VERSION, 'all' );
 
@@ -24,6 +27,15 @@ function pmpro_enqueue_scripts() {
 	if ( is_rtl() ) {
 		wp_enqueue_style( 'pmpro_frontend_base_rtl', plugins_url( 'css/frontend/base-rtl.css', dirname(__FILE__) ), array(), PMPRO_VERSION, 'screen' );
 	}
+}
+
+/**
+ * Enqueue frontend JavaScript and CSS
+ */
+function pmpro_enqueue_scripts() {
+	global $pmpro_level, $pmpro_pages;
+
+	pmpro_enqueue_frontend_styles();
 
 	// Checkout page JS
 	if ( pmpro_is_checkout() ) {
@@ -142,7 +154,7 @@ function pmpro_admin_enqueue_scripts() {
     // Enqueue pmpro-admin.js.
     wp_register_script( 'pmpro_admin',
                         plugins_url( 'js/pmpro-admin.js', dirname(__FILE__) ),
-                        array( 'jquery', 'jquery-ui-sortable', 'select2' ),
+                        array( 'jquery', 'jquery-ui-sortable', 'select2', 'wp-a11y' ),
                         PMPRO_VERSION );
 
     $all_levels = pmpro_getAllLevels( true, true );
@@ -178,6 +190,8 @@ function pmpro_admin_enqueue_scripts() {
 			'plugin_updated_successfully_text' => __( 'Plugin updated successfully.', 'paid-memberships-pro' ),
 			'rest_url' => esc_url( rest_url() ),
 			'nonce' => wp_create_nonce( 'wp_rest' ),
+			'copy_success_text' => __( 'Copied to clipboard.', 'paid-memberships-pro' ),
+			'copy_failed_text' => __( 'Copy failed. Select the text and copy it manually.', 'paid-memberships-pro' ),
 		)
 	);
 	wp_enqueue_script( 'pmpro_admin' );
