@@ -79,6 +79,9 @@ if ( $txn_type == "subscr_signup" ) {
 		//No order?
 		if ( empty( $morder ) || empty( $morder->id ) ) {
 			ipnlog( "ERROR: No order found item_number/code = " . $item_number . "." );
+		} elseif ( 'success' === $morder->status ) {
+			// PayPal can send the same IPN more than once. Don't give the membership again.
+			ipnlog( "Checkout was already processed (" . $morder->code . "). Ignoring this request." );
 		} else {
 			//get some more order info
 			$morder->getMembershipLevel();
@@ -194,6 +197,9 @@ if ( $txn_type == "web_accept" && ! empty( $item_number ) ) {
 	//No order?
 	if ( empty( $morder ) || empty( $morder->id ) ) {
 		ipnlog( "ERROR: No order found item_number/code = " . $item_number . "." );
+	} elseif ( 'success' === $morder->status ) {
+		// PayPal can send the same IPN more than once. Don't give the membership again.
+		ipnlog( "Checkout was already processed (" . $morder->code . "). Ignoring this request." );
 	} else {
 		//get some more order info
 		$morder->getMembershipLevel();

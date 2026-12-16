@@ -631,7 +631,7 @@ function pmpro_login_forms_handler( $show_menu = true, $show_logout_link = true,
 					}
 				} else {
 					// Already signed in.
-					if ( isset( $_REQUEST['login'] ) && isset( $_REQUEST['key'] ) ) {
+					if ( 'rp' === $action || ( isset( $_REQUEST['login'] ) && isset( $_REQUEST['key'] ) ) ) {
 						// phpcs:enable WordPress.Security.NonceVerification.Recommended
 						esc_html_e( 'You are already signed in.', 'paid-memberships-pro' );
 					} elseif ( ! empty( $display_if_logged_in ) ) { ?>
@@ -821,15 +821,100 @@ add_action( 'login_form_rp', 'pmpro_reset_password_redirect' );
 add_action( 'login_form_resetpass', 'pmpro_reset_password_redirect' );
 
 /**
+ * Get the name of the cookie that holds the password reset key and login.
+ *
+ * The name starts like the cookie that wp-login.php uses, so server and cache rules
+ * written for that cookie also match this one.
+ *
+ * @since 3.9.5
+ *
+ * @return string
+ */
+function pmpro_get_reset_password_cookie_name() {
+	return 'wp-resetpass-pmpro_' . COOKIEHASH;
+}
+
+/**
+ * Delete the cookie that holds the password reset key and login.
+ *
+ * @since 3.9.5
+ */
+function pmpro_delete_reset_password_cookie() {
+	setcookie( pmpro_get_reset_password_cookie_name(), ' ', time() - YEAR_IN_SECONDS, COOKIEPATH, COOKIE_DOMAIN, is_ssl(), true );
+}
+
+/**
+ * Move the password reset key and login from the login page URL into a cookie.
+ *
+ * The link in the password reset email puts the key and login in the URL. Like wp-login.php,
+ * save them in a cookie and reload the page without them, so analytics and other scripts
+ * on the page can't collect the key from the URL.
+ *
+ * Some hosts and browsers drop the cookie. The key is only removed once the cookie has come
+ * back, so on those the form still works with the key in the URL.
+ *
+ * @since 3.9.5
+ */
+function pmpro_reset_password_key_to_cookie() {
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- The emailed reset key is the credential. It is checked with check_password_reset_key() when the form is shown and when it is submitted.
+	if ( ! pmpro_is_login_page() || empty( $_GET['action'] ) || 'rp' !== $_GET['action'] ) {
+		return;
+	}
+
+	// The reset form holds the key, so never cache this page.
+	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+		define( 'DONOTCACHEPAGE', true );
+	}
+	nocache_headers();
+
+	if ( ! isset( $_GET['key'] ) || ! isset( $_GET['login'] ) ) {
+		return;
+	}
+
+	// The key never contains a colon, so it goes first.
+	$value = sanitize_text_field( wp_unslash( $_GET['key'] ) ) . ':' . sanitize_text_field( wp_unslash( $_GET['login'] ) );
+	$cookie_name = pmpro_get_reset_password_cookie_name();
+	if ( isset( $_COOKIE[ $cookie_name ] ) && is_string( $_COOKIE[ $cookie_name ] ) && sanitize_text_field( wp_unslash( $_COOKIE[ $cookie_name ] ) ) === $value ) {
+		// The cookie came back, so the key isn't needed in the URL.
+		$url = remove_query_arg( array( 'key', 'login' ) );
+	} elseif ( ! isset( $_GET['rp_id'] ) ) {
+		// Set the cookie and load this URL again to see if it comes back. No page is shown yet.
+		setcookie( $cookie_name, $value, 0, COOKIEPATH, COOKIE_DOMAIN, is_ssl(), true );
+		$url = false;
+	} else {
+		// The cookie was dropped. Show the form with the key in the URL.
+		return;
+	}
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+	// Give each reset its own URL, as the key did before. If a cache ignores the headers above, it still can't show one person's form to someone else.
+	wp_safe_redirect( add_query_arg( 'rp_id', wp_generate_password( 20, false ), $url ) );
+	exit;
+}
+add_action( 'template_redirect', 'pmpro_reset_password_key_to_cookie' );
+
+/**
  * Show the password reset form after user redirects from email link.
  * @since 2.3
  */
 function pmpro_reset_password_form() {
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only: validates the reset key from the email link and prefills the reset form. The reset itself is authenticated by the key in pmpro_do_password_reset().
+	// Get the key and login from the URL, or from the cookie that pmpro_reset_password_key_to_cookie() moved them to.
+	$rp_key   = '';
+	$rp_login = '';
+	$cookie_name = pmpro_get_reset_password_cookie_name();
 	if ( isset( $_REQUEST['login'] ) && isset( $_REQUEST['key'] ) ) {
+		$rp_key   = sanitize_text_field( wp_unslash( $_REQUEST['key'] ) );
+		$rp_login = sanitize_text_field( wp_unslash( $_REQUEST['login'] ) );
+	} elseif ( isset( $_COOKIE[ $cookie_name ] ) && is_string( $_COOKIE[ $cookie_name ] ) && false !== strpos( $_COOKIE[ $cookie_name ], ':' ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only checked for a colon here; unslashed and sanitized below.
+		list( $rp_key, $rp_login ) = explode( ':', sanitize_text_field( wp_unslash( $_COOKIE[ $cookie_name ] ) ), 2 );
+	}
+
+	// If there is no key, show the invalid link message and the lost password form, unless the key was already rejected and that message is shown above.
+	if ( ( '' !== $rp_key && '' !== $rp_login ) || ! isset( $_REQUEST['login'] ) || ! in_array( $_REQUEST['login'], array( 'invalidkey', 'expiredkey' ), true ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only compared to fixed values.
 
 		// Check if reset key is valid.
-		$user = check_password_reset_key( sanitize_text_field( wp_unslash( $_REQUEST['key'] ) ), sanitize_text_field( wp_unslash( $_REQUEST['login'] ) ) );
+		$user = check_password_reset_key( $rp_key, $rp_login );
 		$errors = new WP_Error();
 		if ( ! $user || is_wp_error( $user ) ) {
 			if ( $user && $user->get_error_code() === 'invalid_key' ) {
@@ -865,8 +950,8 @@ function pmpro_reset_password_form() {
 
 		?>
 		<form name="resetpassform" id="resetpassform" class="<?php echo esc_attr( pmpro_get_element_class( 'pmpro_form', 'resetpassform' ) ); ?>" action="<?php echo esc_url( site_url( 'wp-login.php?action=resetpass' ) ); ?>" method="post" autocomplete="off">
-			<input type="hidden" id="user_login" name="rp_login" value="<?php echo esc_attr( sanitize_text_field( wp_unslash( $_REQUEST['login'] ) ) ); ?>" autocomplete="username" />
-			<input type="hidden" name="rp_key" value="<?php echo esc_attr( sanitize_text_field( wp_unslash( $_REQUEST['key'] ) ) ); ?>" />
+			<input type="hidden" id="user_login" name="rp_login" value="<?php echo esc_attr( $rp_login ); ?>" autocomplete="username" />
+			<input type="hidden" name="rp_key" value="<?php echo esc_attr( $rp_key ); ?>" />
 			<div class="<?php echo esc_attr( pmpro_get_element_class( 'pmpro_form_fields' ) ); ?>">
 				<div class="<?php echo esc_attr( pmpro_get_element_class( 'pmpro_cols-2' ) ); ?>">
 					<div class="<?php echo esc_attr( pmpro_get_element_class( 'pmpro_form_field pmpro_form_field-password pmpro_form_field-pass1 pmpro_form_field-required', 'pmpro_form_field-pass1' ) ); ?>">
@@ -985,6 +1070,7 @@ function pmpro_do_password_reset() {
 
 	// If there was an error redirect with that code.
 	if ( ! empty( $error_code ) ) {		
+		pmpro_delete_reset_password_cookie();
 		wp_redirect( add_query_arg( array( 'login' => urlencode( $error_code ), 'action' => urlencode( 'rp' ) ), $redirect_url ) ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- The PMPro login page URL comes from pmpro_url( 'login' ), which is filterable via the pmpro_url filter (e.g. the Network Subsite Add On points it at another domain); wp_safe_redirect() would reject that host.
 		exit;
 	}
@@ -1024,6 +1110,7 @@ function pmpro_do_password_reset() {
 		// Note: Can't sanitize the password.
 		// $check must be a WP_User object at this point, otherwise $error_code would be set and we'd have already redirected.
 		reset_password( $check, $_POST['pass1'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Passwords must stay byte-for-byte identical to what WordPress core hashes and checks (slashed, unsanitized).
+		pmpro_delete_reset_password_cookie();
 		wp_redirect( add_query_arg( urlencode( 'password' ), urlencode( 'changed' ), $redirect_url ) ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- The PMPro login page URL comes from pmpro_url( 'login' ), which is filterable via the pmpro_url filter (e.g. the Network Subsite Add On points it at another domain); wp_safe_redirect() would reject that host.
 	} else {
 		esc_html_e( 'Invalid Request', 'paid-memberships-pro' );

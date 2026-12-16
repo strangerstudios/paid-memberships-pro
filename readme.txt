@@ -4,7 +4,7 @@ Tags: memberships, member, community, user profile, user registration
 Requires at least: 5.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.9.4
+Stable tag: 3.9.5
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -210,6 +210,23 @@ Not sure? You can find out by doing a bit a research.
 4. [Ask using our contact form](https://www.paidmembershipspro.com/contact/)
 
 == Changelog ==
+= 3.9.5 - 2026-12-16 =
+* SECURITY: A member who returns to finish paying for an order now always gets the level and checkout details saved with that order. Custom code using the `pmpro_checkout_level` filter can no longer change the level while an order is being resumed. #4040 (@dparker1005)
+* SECURITY: PayPal Standard and 2Checkout orders are now always sent offsite to be paid. #4040 (@dparker1005)
+* SECURITY: Fixed 2Checkout payment notifications completing a checkout when they reported a lower amount or a different currency than the order. #4033 (@dparker1005)
+* ENHANCEMENT: The password reset link no longer leaves the reset key and username in the login page URL, so analytics and other scripts on the page can't collect them. Like `wp-login.php`, the key is now kept in a cookie, and only stays in the URL if the browser or host drops that cookie. #4021 (@dparker1005)
+* ENHANCEMENT: Sites that turn off plugin installs with `DISALLOW_FILE_MODS` now show administrators the notice that Paid Memberships Pro 4.0 removes their deprecated gateway, without the Install button. #4016 (@dparker1005)
+* ENHANCEMENT: The Edit Level and Edit Discount Code pages now show a notice when a custom subscription delay or expiration date pattern isn't valid and will be ignored at checkout. #4032 (@dparker1005)
+* ENHANCEMENT: The Disable New Signups setting now explains that people can still check out for the level with a discount code assigned to it. #4039 (@dparker1005)
+* BUG FIX: Fixed PayPal Standard completing a checkout again when PayPal sent the same payment notification more than once, which changed the membership again and re-sent the checkout emails. #4020 (@dparker1005)
+* BUG FIX: Fixed the Cloudflare Turnstile security check failing when a member came back later to finish paying for an order. #4040 (@dparker1005)
+* BUG FIX: Fixed large Members and Orders CSV exports waiting for WP-Cron between batches instead of continuing in the background right away. #4028 (@dalemugford, @dparker1005)
+* BUG FIX: Fixed the Members List export including every member, instead of only the members the list shows, when the search contained a double quote. #4009 (@dparker1005)
+* BUG FIX: Fixed Members List and Orders exports producing no file ("File not found.") when the search contained an accented letter, a double quote or a backslash. #4010 (@dparker1005)
+* BUG FIX: Fixed Members List and Orders searches that start with `display_name:` finding nothing and logging a database error, in the lists and in the CSV exports. #4012 (@dparker1005)
+* BUG FIX: Fixed the Members List export finding no members when the search was a subscription ID, even though the list showed the member. #4014 (@dparker1005)
+* BUG FIX: Fixed PHP warnings on the order invoice, print and admin view pages when the order's user has been deleted. #4003 (@dwanjuki)
+
 = 3.9.4 - 2026-12-08 =
 * SECURITY: PayPal Standard checkouts now wait for PayPal to report the payment as completed before giving the membership, so pending eCheck payments no longer grant access before the money clears or keep it when the eCheck fails. #3997 (@dparker1005, @Cryptoizz, @kta1kri)
 * SECURITY: The `[pmpro_member]` shortcode now only shows information about the logged-in user. The `user_id` attribute is no longer supported, protected user meta and admin-only user fields are no longer shown to members, and a notice in the PMPro admin lists any shortcodes that need updating. #3994 (@dparker1005, @kta1kri)

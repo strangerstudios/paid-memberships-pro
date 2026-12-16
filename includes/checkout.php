@@ -123,6 +123,7 @@ function pmpro_get_sensitive_checkout_request_vars() {
 		'checkjavascript', // Used to check if JavaScript is enabled.
 		'submit-checkout', // Used to check if the checkout form was submitted.
 		'submit-checkout_x', // Used to check if the checkout form was submitted.
+		'cf-turnstile-response', // The Cloudflare Turnstile token, which can only be used once.
 	);
 
 	/**
