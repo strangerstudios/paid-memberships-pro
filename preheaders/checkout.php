@@ -46,8 +46,8 @@ if ( ! empty( $_REQUEST['pmpro_order'] ) ) {
 		$_REQUEST = array_intersect_key( $_REQUEST, array_flip( array_merge( pmpro_get_sensitive_checkout_request_vars(), array( 'javascriptok', 'pmpro_order', 'token', 'PayerID', 'confirm' ) ) ) );
 		pmpro_pull_checkout_data_from_order( $pmpro_review );
 
-		// If we don't know what was purchased, redirect to the account page.
-		if ( empty( $pmpro_review->membership_level->id ) ) {
+		// If we don't know what was purchased or the level has since been deleted, redirect to the account page.
+		if ( empty( $pmpro_review->membership_level->id ) || empty( pmpro_getLevel( $pmpro_review->membership_level->id ) ) ) {
 			wp_redirect( pmpro_url( 'account' ) ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- pmpro_url() is filterable (e.g. Network Subsite points it at another domain) and is empty when the page is not set; wp_safe_redirect() would drop offsite targets and send members to wp-admin.
 			exit;
 		}
