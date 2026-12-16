@@ -1940,7 +1940,9 @@ function pmpro_deprecated_gateway_legacy_gateways_plugin_row( $plugin_file ) {
 					);
 					echo ' ' . esc_html( $consequence ) . ' ';
 					?>
-					<a href="<?php echo esc_url( $data['addon_url'] ); ?>"><?php echo esc_html( $data['addon_label'] ); ?></a>
+					<?php if ( ! empty( $data['addon_url'] ) ) { ?>
+						<a href="<?php echo esc_url( $data['addon_url'] ); ?>"><?php echo esc_html( $data['addon_label'] ); ?></a>
+					<?php } ?>
 				</p>
 			</div>
 		</td>
