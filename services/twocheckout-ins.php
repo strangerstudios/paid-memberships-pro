@@ -384,6 +384,10 @@
 	 * cust_currency). Either one can cover the order, as long as it is in the
 	 * currency of this site.
 	 *
+	 * 2Checkout only sends the parameters that are turned on in the account's INS
+	 * settings. If list_currency is missing, invoice_list_amount is taken to be in the
+	 * currency of this site, so that good sales still complete on those accounts.
+	 *
 	 * @since TBD
 	 *
 	 * @param MemberOrder $morder  The order named in the notification.
