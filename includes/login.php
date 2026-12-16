@@ -831,7 +831,7 @@ add_action( 'login_form_resetpass', 'pmpro_reset_password_redirect' );
  * @return string
  */
 function pmpro_get_reset_password_cookie_name() {
-	return 'wp-resetpass-pmpro-' . COOKIEHASH;
+	return 'wp-resetpass-pmpro_' . COOKIEHASH;
 }
 
 /**
@@ -849,6 +849,9 @@ function pmpro_delete_reset_password_cookie() {
  * The link in the password reset email puts the key and login in the URL. Like wp-login.php,
  * save them in a cookie and reload the page without them, so analytics and other scripts
  * on the page can't collect the key from the URL.
+ *
+ * Some hosts and browsers drop the cookie. The key is only removed once the cookie has come
+ * back, so on those the form still works with the key in the URL.
  *
  * @since TBD
  */
@@ -870,11 +873,22 @@ function pmpro_reset_password_key_to_cookie() {
 
 	// The key never contains a colon, so it goes first.
 	$value = sanitize_text_field( wp_unslash( $_GET['key'] ) ) . ':' . sanitize_text_field( wp_unslash( $_GET['login'] ) );
-	setcookie( pmpro_get_reset_password_cookie_name(), $value, 0, COOKIEPATH, COOKIE_DOMAIN, is_ssl(), true );
+	$cookie_name = pmpro_get_reset_password_cookie_name();
+	if ( isset( $_COOKIE[ $cookie_name ] ) && is_string( $_COOKIE[ $cookie_name ] ) && sanitize_text_field( wp_unslash( $_COOKIE[ $cookie_name ] ) ) === $value ) {
+		// The cookie came back, so the key isn't needed in the URL.
+		$url = remove_query_arg( array( 'key', 'login' ) );
+	} elseif ( ! isset( $_GET['rp_id'] ) ) {
+		// Set the cookie and load this URL again to see if it comes back. No page is shown yet.
+		setcookie( $cookie_name, $value, 0, COOKIEPATH, COOKIE_DOMAIN, is_ssl(), true );
+		$url = false;
+	} else {
+		// The cookie was dropped. Show the form with the key in the URL.
+		return;
+	}
 	// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 	// Give each reset its own URL, as the key did before. If a cache ignores the headers above, it still can't show one person's form to someone else.
-	wp_safe_redirect( add_query_arg( 'rp_id', wp_generate_password( 20, false ), remove_query_arg( array( 'key', 'login' ) ) ) );
+	wp_safe_redirect( add_query_arg( 'rp_id', wp_generate_password( 20, false ), $url ) );
 	exit;
 }
 add_action( 'template_redirect', 'pmpro_reset_password_key_to_cookie' );
