@@ -631,7 +631,7 @@ function pmpro_login_forms_handler( $show_menu = true, $show_logout_link = true,
 					}
 				} else {
 					// Already signed in.
-					if ( isset( $_REQUEST['login'] ) && isset( $_REQUEST['key'] ) ) {
+					if ( 'rp' === $action || ( isset( $_REQUEST['login'] ) && isset( $_REQUEST['key'] ) ) ) {
 						// phpcs:enable WordPress.Security.NonceVerification.Recommended
 						esc_html_e( 'You are already signed in.', 'paid-memberships-pro' );
 					} elseif ( ! empty( $display_if_logged_in ) ) { ?>
@@ -897,7 +897,7 @@ function pmpro_reset_password_form() {
 	}
 
 	// If there is no key, show the invalid link message and the lost password form, unless the key was already rejected and that message is shown above.
-	if ( ( '' !== $rp_key && '' !== $rp_login ) || ! isset( $_REQUEST['login'] ) ) {
+	if ( ( '' !== $rp_key && '' !== $rp_login ) || ! isset( $_REQUEST['login'] ) || ! in_array( $_REQUEST['login'], array( 'invalidkey', 'expiredkey' ), true ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only compared to fixed values.
 
 		// Check if reset key is valid.
 		$user = check_password_reset_key( $rp_key, $rp_login );
