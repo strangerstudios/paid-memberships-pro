@@ -198,16 +198,19 @@ class PMPro_Membership_Level{
 	 * @since TBD
 	 *
 	 * @return array {
-	 *     @type int $members       Number of users with an active membership in this level.
-	 *     @type int $subscriptions Number of active subscriptions for this level.
+	 *     @type int|null $members       Number of users with an active membership in this level. Null if they could not be counted.
+	 *     @type int|null $subscriptions Number of active subscriptions for this level. Null if they could not be counted.
 	 * }
 	 */
 	public function get_active_counts() {
 		global $wpdb;
 
+		$members       = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT( DISTINCT mu.user_id ) FROM $wpdb->pmpro_memberships_users mu INNER JOIN $wpdb->users u ON mu.user_id = u.ID WHERE mu.membership_id = %d AND mu.status = 'active'", $this->id ) );
+		$subscriptions = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $wpdb->pmpro_subscriptions WHERE membership_level_id = %d AND status = 'active'", $this->id ) );
+
 		return array(
-			'members'       => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT( DISTINCT mu.user_id ) FROM $wpdb->pmpro_memberships_users mu INNER JOIN $wpdb->users u ON mu.user_id = u.ID WHERE mu.membership_id = %d AND mu.status = 'active'", $this->id ) ),
-			'subscriptions' => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $wpdb->pmpro_subscriptions WHERE membership_level_id = %d AND status = 'active'", $this->id ) ),
+			'members'       => null === $members ? null : (int) $members,
+			'subscriptions' => null === $subscriptions ? null : (int) $subscriptions,
 		);
 	}
 
@@ -217,6 +220,8 @@ class PMPro_Membership_Level{
 	 * A level that still has active members or active subscriptions is not deleted.
 	 * Members lose access as soon as their level is gone, so those members need to be
 	 * moved or cancelled first. Past membership history for the level is kept.
+	 *
+	 * To tell a level in use apart from an error, check get_active_counts() first.
 	 *
 	 * @since TBD Refuses to delete a level in use, keeps membership history, and only returns a boolean.
 	 *
@@ -228,8 +233,9 @@ class PMPro_Membership_Level{
 			return false;
 		}
 
+		// Only continue if we know that both counts are zero.
 		$active_counts = $this->get_active_counts();
-		if ( ! empty( $active_counts['members'] ) || ! empty( $active_counts['subscriptions'] ) ) {
+		if ( 0 !== $active_counts['members'] || 0 !== $active_counts['subscriptions'] ) {
 			return false;
 		}
 

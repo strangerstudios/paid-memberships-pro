@@ -18,7 +18,7 @@ if ( empty( $level->id ) ) {
 		$page_msg  = -3;
 		$page_msgt = sprintf(
 			// translators: 1: Level name, 2: Number of active members, 3: Number of active subscriptions.
-			esc_html__( 'Membership level %1$s was not deleted because it still has %2$d active member(s) and %3$d active subscription(s). Members lose access when their level is deleted, so move or cancel these members and subscriptions first. To stop new signups instead, edit the level and check "Disable New Signups".', 'paid-memberships-pro' ),
+			esc_html__( 'Membership level %1$s was not deleted because it is still in use (active members: %2$d, active subscriptions: %3$d). Members lose access when their level is deleted, so move or cancel these members and subscriptions first. To stop new signups instead, edit the level and check "Disable New Signups".', 'paid-memberships-pro' ),
 			esc_html( $level->name ),
 			$active_counts['members'],
 			$active_counts['subscriptions']
