@@ -379,6 +379,11 @@
 	 * can change them before paying. The amount and currency that 2Checkout
 	 * reports for the sale are checked against the order here.
 	 *
+	 * 2Checkout reports the amount in the seller's currency (invoice_list_amount and
+	 * list_currency) and in the customer's currency (invoice_cust_amount and
+	 * cust_currency). Either one can cover the order, as long as it is in the
+	 * currency of this site.
+	 *
 	 * @since TBD
 	 *
 	 * @param MemberOrder $morder  The order named in the notification.
@@ -390,16 +395,17 @@
 			return false;
 		}
 
-		// The sale must be in the site's currency.
-		if ( ! pmpro_twocheckoutCurrencyMatchesSite( pmpro_getParam( 'list_currency', 'REQUEST' ) ) ) {
-			inslog( 'ERROR: The currency of the sale (' . pmpro_getParam( 'list_currency', 'REQUEST' ) . ') is not the currency of this site.' );
-			return false;
-		}
+		$list_amount   = pmpro_getParam( 'invoice_list_amount', 'REQUEST' );
+		$list_currency = pmpro_getParam( 'list_currency', 'REQUEST' );
+		$cust_amount   = pmpro_getParam( 'invoice_cust_amount', 'REQUEST' );
+		$cust_currency = pmpro_getParam( 'cust_currency', 'REQUEST' );
+		$order_total   = pmpro_round_price( $morder->total );
 
-		// The sale must cover the order total.
-		$invoice_list_amount = pmpro_getParam( 'invoice_list_amount', 'REQUEST' );
-		if ( '' === $invoice_list_amount || pmpro_round_price( $invoice_list_amount ) < pmpro_round_price( $morder->total ) ) {
-			inslog( 'ERROR: The amount of the sale (' . $invoice_list_amount . ') is less than the order total (' . $morder->total . ').' );
+		$list_covers_order = '' !== $list_amount && pmpro_twocheckoutCurrencyMatchesSite( $list_currency ) && pmpro_round_price( $list_amount ) >= $order_total;
+		$cust_covers_order = '' !== $cust_amount && '' !== $cust_currency && pmpro_twocheckoutCurrencyMatchesSite( $cust_currency ) && pmpro_round_price( $cust_amount ) >= $order_total;
+
+		if ( ! $list_covers_order && ! $cust_covers_order ) {
+			inslog( 'ERROR: The sale does not cover the order total (' . $morder->total . ') in the currency of this site. invoice_list_amount: ' . $list_amount . ' ' . $list_currency . ', invoice_cust_amount: ' . $cust_amount . ' ' . $cust_currency . '. If the amounts are empty, turn on these parameters in the 2Checkout INS settings.' );
 			return false;
 		}
 
