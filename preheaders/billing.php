@@ -281,6 +281,8 @@ if ( is_a( $pmpro_billing_subscription, 'PMPro_Subscription' ) ) {
 				/**
 				 * Allow running code after billing information was updated successfully.
 				 *
+				 * @since 2.7
+				 *
 				 * @param int         $user_id             ID of the user who updated their billing information.
 				 * @param MemberOrder $pmpro_billing_order The order for the subscription being updated.
 				 */
