@@ -399,6 +399,11 @@
 			return false;
 		}
 
+		// If this sale already completed the order, this is a later payment for it, which can be less than the order total.
+		if ( 'success' === $morder->status && (string) $sale_id === (string) $morder->payment_transaction_id ) {
+			return true;
+		}
+
 		$list_amount   = pmpro_getParam( 'invoice_list_amount', 'REQUEST' );
 		$list_currency = pmpro_getParam( 'list_currency', 'REQUEST' );
 		$cust_amount   = pmpro_getParam( 'invoice_cust_amount', 'REQUEST' );
