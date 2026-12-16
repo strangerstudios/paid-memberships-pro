@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: Paid Memberships Pro <info@paidmembershipspro.com>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-08T20:07:31+00:00\n"
-"Project-Id-Version: Paid Memberships Pro 3.9.4\n"
+"POT-Creation-Date: 2026-12-16T19:39:08+00:00\n"
+"Project-Id-Version: Paid Memberships Pro 3.9.5\n"
 "Report-Msgid-Bugs-To: info@paidmembershipspro.com\n"
 "X-Domain: paid-memberships-pro\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -94,7 +94,7 @@ msgstr ""
 #: adminpages/subscriptions.php:10
 #: adminpages/updates.php:9
 #: adminpages/userfields.php:10
-#: includes/deprecated-gateways.php:2109
+#: includes/deprecated-gateways.php:2124
 #: includes/email.php:203
 #: includes/email.php:242
 #: includes/email.php:281
@@ -436,7 +436,7 @@ msgstr ""
 #: adminpages/admin_header.php:256
 #: classes/gateways/class.pmprogateway_check.php:218
 #: classes/gateways/class.pmprogateway_paypalexpress.php:262
-#: classes/gateways/class.pmprogateway_paypalstandard.php:136
+#: classes/gateways/class.pmprogateway_paypalstandard.php:138
 #: classes/gateways/class.pmprogateway_paypalwpp.php:154
 #: includes/admin.php:307
 #: includes/adminpages.php:70
@@ -1225,7 +1225,7 @@ msgstr ""
 #: adminpages/membershiplevels.php:374
 #: adminpages/subscriptions/edit-subscription.php:78
 #: adminpages/templates/orders-email.php:53
-#: adminpages/templates/orders-print.php:176
+#: adminpages/templates/orders-print.php:178
 #: classes/class-pmpro-discount-code-list-table.php:139
 #: classes/class-pmpro-members-list-table.php:141
 #: classes/class-pmpro-orders-list-table.php:156
@@ -1513,7 +1513,7 @@ msgstr ""
 
 #: adminpages/discountcodes.php:1009
 #: adminpages/groups/edit-group.php:96
-#: adminpages/levels/edit-level.php:751
+#: adminpages/levels/edit-level.php:752
 #: adminpages/member-edit/pmpro-class-member-edit-panel-memberships.php:117
 #: adminpages/orders/edit-order.php:391
 #: adminpages/orders/view-order.php:595
@@ -1929,7 +1929,7 @@ msgstr ""
 #: adminpages/templates/orders-print.php:78
 #: classes/class-pmpro-discount-code-list-table.php:678
 #: classes/class-pmpro-orders-list-table.php:165
-#: classes/class-pmpro-orders-list-table.php:647
+#: classes/class-pmpro-orders-list-table.php:648
 #: classes/class-pmpro-subscriptions-list-table.php:156
 #: classes/class-pmpro-subscriptions-list-table.php:445
 #: classes/gateways/class.pmprogateway_stripe.php:519
@@ -1941,8 +1941,8 @@ msgstr ""
 #: includes/profile.php:733
 #: includes/profile.php:852
 #: includes/profile.php:899
-#: pages/invoice.php:413
-#: pages/invoice.php:444
+#: pages/invoice.php:415
+#: pages/invoice.php:446
 #: shortcodes/pmpro_account.php:538
 #: shortcodes/pmpro_account.php:577
 msgid "Status"
@@ -2173,10 +2173,10 @@ msgstr ""
 #: adminpages/subscriptions/view-subscription.php:71
 #: adminpages/subscriptions/view-subscription.php:114
 #: adminpages/subscriptions/view-subscription.php:124
-#: classes/class-pmpro-orders-list-table.php:1121
-#: classes/class-pmpro-orders-list-table.php:1182
-#: classes/class-pmpro-orders-list-table.php:1211
-#: classes/class-pmpro-orders-list-table.php:1260
+#: classes/class-pmpro-orders-list-table.php:1122
+#: classes/class-pmpro-orders-list-table.php:1183
+#: classes/class-pmpro-orders-list-table.php:1212
+#: classes/class-pmpro-orders-list-table.php:1261
 #: classes/class-pmpro-subscriptions-list-table.php:610
 #: classes/class-pmpro-subscriptions-list-table.php:738
 #: classes/class-pmpro-subscriptions-list-table.php:762
@@ -2420,9 +2420,9 @@ msgstr ""
 #: adminpages/orders/view-order.php:201
 #: adminpages/orders/view-order.php:207
 #: adminpages/paymentsettings.php:191
-#: adminpages/templates/orders-print.php:177
-#: pages/invoice.php:312
-#: pages/invoice.php:318
+#: adminpages/templates/orders-print.php:179
+#: pages/invoice.php:314
+#: pages/invoice.php:320
 msgid "Description"
 msgstr ""
 
@@ -2554,7 +2554,11 @@ msgstr ""
 msgid "Hide this level from the membership levels page and disable registration."
 msgstr ""
 
-#: adminpages/levels/edit-level.php:750
+#: adminpages/levels/edit-level.php:740
+msgid "People can still check out for this level with a discount code assigned to it."
+msgstr ""
+
+#: adminpages/levels/edit-level.php:751
 msgid "Save Level"
 msgstr ""
 
@@ -2718,12 +2722,12 @@ msgstr ""
 #: adminpages/reports/sales.php:938
 #: adminpages/user-fields/field-settings.php:95
 #: classes/class-pmpro-orders-list-table.php:166
-#: classes/class-pmpro-orders-list-table.php:658
+#: classes/class-pmpro-orders-list-table.php:659
 #: includes/privacy.php:406
 #: includes/profile.php:728
 #: includes/profile.php:845
-#: pages/invoice.php:410
-#: pages/invoice.php:439
+#: pages/invoice.php:412
+#: pages/invoice.php:441
 #: shortcodes/pmpro_account.php:535
 #: shortcodes/pmpro_account.php:572
 msgid "Date"
@@ -2741,7 +2745,7 @@ msgstr ""
 #: adminpages/subscriptions/view-subscription.php:84
 #: adminpages/subscriptions/view-subscription.php:96
 #: adminpages/subscriptions/view-subscription.php:110
-#: classes/class-pmpro-orders-list-table.php:1305
+#: classes/class-pmpro-orders-list-table.php:1306
 #: classes/class-pmpro-subscriptions-list-table.php:712
 #: classes/class-pmpro-subscriptions-list-table.php:732
 #: classes/class-pmpro-subscriptions-list-table.php:756
@@ -2806,7 +2810,7 @@ msgstr ""
 #: classes/class-pmpro-discount-code-list-table.php:700
 #: classes/class-pmpro-members-list-table.php:146
 #: classes/class-pmpro-orders-list-table.php:160
-#: classes/class-pmpro-orders-list-table.php:636
+#: classes/class-pmpro-orders-list-table.php:637
 #: classes/class-pmpro-subscriptions-list-table.php:153
 #: classes/class-pmpro-subscriptions-list-table.php:434
 #: includes/privacy.php:296
@@ -2819,8 +2823,8 @@ msgstr ""
 #: pages/billing.php:529
 #: pages/cancel.php:141
 #: pages/cancel.php:151
-#: pages/invoice.php:411
-#: pages/invoice.php:440
+#: pages/invoice.php:413
+#: pages/invoice.php:442
 #: pages/levels.php:80
 #: pages/levels.php:102
 #: shortcodes/pmpro_account.php:536
@@ -2853,7 +2857,7 @@ msgstr ""
 
 #. translators: %1$d is the number of subscriptions and %2$s is the link to view subscriptions.
 #: adminpages/member-edit/pmpro-class-member-edit-panel-memberships.php:152
-#: classes/class-pmpro-members-list-table.php:782
+#: classes/class-pmpro-members-list-table.php:783
 #: includes/profile.php:99
 #, php-format
 msgid "This user has %1$d active subscription for this level. %2$s"
@@ -2862,14 +2866,14 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: adminpages/member-edit/pmpro-class-member-edit-panel-memberships.php:162
-#: classes/class-pmpro-members-list-table.php:792
+#: classes/class-pmpro-members-list-table.php:793
 #: includes/profile.php:109
 msgid "View Subscriptions"
 msgstr ""
 
 #: adminpages/member-edit/pmpro-class-member-edit-panel-memberships.php:175
 #: adminpages/member-edit/pmpro-class-member-edit-panel-subscriptions.php:178
-#: classes/class-pmpro-members-list-table.php:805
+#: classes/class-pmpro-members-list-table.php:806
 #: classes/class-pmpro-subscriptions-list-table.php:545
 #: classes/class-pmpro-subscriptions-list-table.php:555
 msgid "View Details"
@@ -3044,8 +3048,8 @@ msgstr ""
 #: adminpages/orders/view-order.php:307
 #: adminpages/pagesettings.php:452
 #: adminpages/pagesettings.php:462
-#: classes/class-pmpro-exports.php:1531
 #: classes/class-pmpro-exports.php:1532
+#: classes/class-pmpro-exports.php:1533
 #: classes/gateways/class.pmprogateway_stripe.php:500
 #: classes/gateways/class.pmprogateway_stripe.php:787
 #: includes/profile.php:863
@@ -3053,7 +3057,7 @@ msgstr ""
 #: includes/profile.php:915
 #: includes/profile.php:916
 #: pages/billing.php:553
-#: pages/invoice.php:440
+#: pages/invoice.php:442
 #: shortcodes/pmpro_account.php:573
 msgid "N/A"
 msgstr ""
@@ -3153,12 +3157,12 @@ msgstr ""
 #: adminpages/reports/sales.php:939
 #: adminpages/reports/sales.php:961
 #: classes/class-pmpro-orders-list-table.php:161
-#: classes/class-pmpro-orders-list-table.php:707
+#: classes/class-pmpro-orders-list-table.php:708
 #: includes/functions.php:3565
 #: includes/privacy.php:340
 #: includes/profile.php:731
-#: pages/invoice.php:273
-#: pages/invoice.php:412
+#: pages/invoice.php:275
+#: pages/invoice.php:414
 #: shortcodes/pmpro_account.php:537
 msgid "Total"
 msgstr ""
@@ -3172,7 +3176,7 @@ msgstr ""
 #: adminpages/subscriptions/link-subscription.php:82
 #: adminpages/subscriptions/view-subscription.php:147
 #: classes/class-pmpro-orders-list-table.php:163
-#: classes/class-pmpro-orders-list-table.php:695
+#: classes/class-pmpro-orders-list-table.php:696
 #: classes/class-pmpro-subscription.php:1256
 #: classes/class-pmpro-subscriptions-list-table.php:155
 #: classes/class-pmpro-subscriptions-list-table.php:460
@@ -3185,14 +3189,14 @@ msgstr ""
 #. translators: %s is the User ID.
 #: adminpages/member-edit/pmpro-class-member-edit-panel-orders.php:73
 #: adminpages/reports/logins.php:259
-#: classes/class-pmpro-orders-list-table.php:897
+#: classes/class-pmpro-orders-list-table.php:898
 #: includes/profile.php:759
 #, php-format
 msgid "ID: %s"
 msgstr ""
 
 #: adminpages/member-edit/pmpro-class-member-edit-panel-orders.php:78
-#: classes/class-pmpro-orders-list-table.php:918
+#: classes/class-pmpro-orders-list-table.php:919
 #: includes/adminpages.php:502
 #: includes/adminpages.php:504
 #: includes/adminpages.php:506
@@ -3200,14 +3204,14 @@ msgid "View"
 msgstr ""
 
 #: adminpages/member-edit/pmpro-class-member-edit-panel-orders.php:81
-#: classes/class-pmpro-orders-list-table.php:974
+#: classes/class-pmpro-orders-list-table.php:975
 #: includes/profile.php:767
 msgid "Print"
 msgstr ""
 
 #: adminpages/member-edit/pmpro-class-member-edit-panel-orders.php:86
 #: classes/class-pmpro-members-list-table.php:145
-#: classes/class-pmpro-orders-list-table.php:987
+#: classes/class-pmpro-orders-list-table.php:988
 #: includes/profile.php:772
 #: includes/profile.php:1130
 #: includes/rest-api.php:2206
@@ -3220,11 +3224,13 @@ msgstr ""
 #: adminpages/metaboxes/recent-orders.php:59
 #: adminpages/metaboxes/recent-orders.php:74
 #: adminpages/orders/view-order.php:126
-#: classes/class-pmpro-orders-list-table.php:1100
-#: classes/class-pmpro-orders-list-table.php:1119
+#: adminpages/templates/orders-print.php:150
+#: classes/class-pmpro-orders-list-table.php:1101
+#: classes/class-pmpro-orders-list-table.php:1120
 #: classes/class-pmpro-subscriptions-list-table.php:589
 #: classes/class-pmpro-subscriptions-list-table.php:608
 #: includes/profile.php:782
+#: pages/invoice.php:200
 msgid "deleted"
 msgstr ""
 
@@ -3240,10 +3246,10 @@ msgstr ""
 #: adminpages/member-edit/pmpro-class-member-edit-panel-orders.php:155
 #: adminpages/orders/view-order.php:31
 #: classes/class-pmpro-orders-list-table.php:416
-#: classes/class-pmpro-orders-list-table.php:1285
+#: classes/class-pmpro-orders-list-table.php:1286
 #: includes/profile.php:805
 #: pages/invoice.php:108
-#: pages/invoice.php:427
+#: pages/invoice.php:429
 #: shortcodes/pmpro_account.php:558
 msgid "Paid"
 msgstr ""
@@ -3327,7 +3333,7 @@ msgstr ""
 
 #: adminpages/member-edit/pmpro-class-member-edit-panel-subscriptions.php:256
 #: adminpages/subscriptions/view-subscription.php:126
-#: classes/class-pmpro-orders-list-table.php:1291
+#: classes/class-pmpro-orders-list-table.php:1292
 msgid "View all orders for this subscription"
 msgstr ""
 
@@ -3371,7 +3377,7 @@ msgstr ""
 #: adminpages/member-edit/pmpro-class-member-edit-panel-user-info.php:219
 #: adminpages/orders/view-order.php:361
 #: adminpages/subscriptions/view-subscription.php:204
-#: classes/class-pmpro-members-list-table.php:681
+#: classes/class-pmpro-members-list-table.php:682
 msgid "Edit User"
 msgstr ""
 
@@ -3535,7 +3541,7 @@ msgid "Passwords may not contain the character \"\\\"."
 msgstr ""
 
 #: adminpages/member-edit/pmpro-class-member-edit-panel-user-info.php:289
-#: preheaders/checkout.php:425
+#: preheaders/checkout.php:440
 msgid "This username is invalid because it uses illegal characters. Please enter a valid username."
 msgstr ""
 
@@ -3676,7 +3682,7 @@ msgstr ""
 #: adminpages/membershiplevels.php:456
 #: classes/class-pmpro-discount-code-list-table.php:470
 #: classes/class-pmpro-discount-code-list-table.php:481
-#: classes/class-pmpro-orders-list-table.php:941
+#: classes/class-pmpro-orders-list-table.php:942
 msgid "Copy"
 msgstr ""
 
@@ -3687,7 +3693,7 @@ msgstr ""
 #: classes/class-pmpro-discount-code-list-table.php:485
 #: classes/class-pmpro-discount-code-list-table.php:487
 #: classes/class-pmpro-field.php:1298
-#: classes/class-pmpro-orders-list-table.php:953
+#: classes/class-pmpro-orders-list-table.php:954
 #: includes/avatars.php:920
 #: includes/avatars.php:1214
 msgid "Delete"
@@ -3743,7 +3749,7 @@ msgstr ""
 msgid "What type of membership level do you want to create?"
 msgstr ""
 
-#: adminpages/membershiplevels.php:605
+#: adminpages/membershiplevels.php:603
 msgid "Add On"
 msgstr ""
 
@@ -3892,13 +3898,13 @@ msgstr ""
 
 #: adminpages/metaboxes/recent-orders.php:42
 #: classes/class-pmpro-orders-list-table.php:271
-#: pages/invoice.php:455
+#: pages/invoice.php:457
 msgid "No orders found."
 msgstr ""
 
 #: adminpages/metaboxes/recent-orders.php:61
 #: adminpages/metaboxes/recent-orders.php:76
-#: classes/class-pmpro-orders-list-table.php:1102
+#: classes/class-pmpro-orders-list-table.php:1103
 #: classes/class-pmpro-subscriptions-list-table.php:591
 msgid "none"
 msgstr ""
@@ -4189,7 +4195,7 @@ msgstr ""
 
 #: adminpages/orders/edit-order.php:194
 #: adminpages/orders/view-order.php:266
-#: classes/class-pmpro-orders-list-table.php:682
+#: classes/class-pmpro-orders-list-table.php:683
 #: classes/email-templates/class-pmpro-email-template-checkout-check-admin.php:179
 #: classes/email-templates/class-pmpro-email-template-checkout-check.php:209
 #: classes/email-templates/class-pmpro-email-template-checkout-free-admin.php:188
@@ -4204,7 +4210,7 @@ msgstr ""
 #: pages/checkout.php:201
 #: pages/checkout.php:204
 #: pages/checkout.php:540
-#: pages/invoice.php:377
+#: pages/invoice.php:379
 msgid "Discount Code"
 msgstr ""
 
@@ -4238,7 +4244,7 @@ msgid "e.g. Visa, MasterCard, AMEX, etc"
 msgstr ""
 
 #: adminpages/orders/edit-order.php:240
-#: classes/gateways/class.pmprogateway_twocheckout.php:145
+#: classes/gateways/class.pmprogateway_twocheckout.php:147
 #: includes/privacy.php:352
 msgid "Account Number"
 msgstr ""
@@ -4373,57 +4379,57 @@ msgid "Bill to"
 msgstr ""
 
 #: adminpages/orders/view-order.php:161
-#: adminpages/templates/orders-print.php:230
+#: adminpages/templates/orders-print.php:232
 #: classes/class-pmpro-orders-list-table.php:418
 #: pages/invoice.php:111
-#: pages/invoice.php:278
-#: pages/invoice.php:434
+#: pages/invoice.php:280
+#: pages/invoice.php:436
 #: shortcodes/pmpro_account.php:565
 msgid "Refunded"
 msgstr ""
 
 #. translators: %s: level ID
 #: adminpages/orders/view-order.php:176
-#: pages/invoice.php:286
+#: pages/invoice.php:288
 #, php-format
 msgid "Level ID %s"
 msgstr ""
 
 #: adminpages/orders/view-order.php:187
-#: pages/invoice.php:298
+#: pages/invoice.php:300
 #, php-format
 msgid "%1$s paid on %2$s"
 msgstr ""
 
 #: adminpages/orders/view-order.php:202
 #: adminpages/orders/view-order.php:242
-#: adminpages/templates/orders-print.php:178
-#: pages/invoice.php:313
-#: pages/invoice.php:353
-#: pages/invoice.php:441
+#: adminpages/templates/orders-print.php:180
+#: pages/invoice.php:315
+#: pages/invoice.php:355
+#: pages/invoice.php:443
 #: shortcodes/pmpro_account.php:574
 msgid "Amount"
 msgstr ""
 
 #. translators: 1: level name, 2: order code
 #: adminpages/orders/view-order.php:212
-#: adminpages/templates/orders-print.php:189
-#: pages/invoice.php:323
+#: adminpages/templates/orders-print.php:191
+#: pages/invoice.php:325
 #, php-format
 msgid "%1$s for order #%2$s"
 msgstr ""
 
 #. translators: 1: user display name, 2: user email
 #: adminpages/orders/view-order.php:223
-#: adminpages/templates/orders-print.php:200
-#: pages/invoice.php:334
+#: adminpages/templates/orders-print.php:202
+#: pages/invoice.php:336
 #, php-format
 msgid "Account: %1$s (%2$s)"
 msgstr ""
 
 #: adminpages/orders/view-order.php:236
-#: adminpages/templates/orders-print.php:213
-#: pages/invoice.php:347
+#: adminpages/templates/orders-print.php:215
+#: pages/invoice.php:349
 #, php-format
 msgid "%1$s to %2$s"
 msgstr ""
@@ -4435,7 +4441,7 @@ msgstr ""
 
 #. translators: %s is the payment transaction ID.
 #: adminpages/orders/view-order.php:300
-#: classes/class-pmpro-orders-list-table.php:1239
+#: classes/class-pmpro-orders-list-table.php:1240
 #, php-format
 msgid "Copy payment transaction ID %s"
 msgstr ""
@@ -4449,7 +4455,7 @@ msgstr ""
 #. translators: %s is the subscription transaction ID.
 #: adminpages/orders/view-order.php:311
 #: adminpages/subscriptions/view-subscription.php:159
-#: classes/class-pmpro-orders-list-table.php:1254
+#: classes/class-pmpro-orders-list-table.php:1255
 #, php-format
 msgid "Copy subscription ID %s"
 msgstr ""
@@ -4460,7 +4466,7 @@ msgstr ""
 
 #: adminpages/orders/view-order.php:356
 #: adminpages/subscriptions/view-subscription.php:199
-#: classes/class-pmpro-members-list-table.php:676
+#: classes/class-pmpro-members-list-table.php:677
 #: classes/class-pmpro-subscription.php:1259
 #: includes/adminpages.php:350
 #: includes/adminpages.php:791
@@ -4478,14 +4484,14 @@ msgstr ""
 
 #. translators: %s is the Order Code.
 #: adminpages/orders/view-order.php:396
-#: classes/class-pmpro-orders-list-table.php:995
+#: classes/class-pmpro-orders-list-table.php:996
 #, php-format
 msgid "Mark the payment for order %s as received. The user and admin may receive an email confirmation after the order update is processed. Are you sure you want to mark this order as paid?"
 msgstr ""
 
 #. translators: %s is the Order Code.
 #: adminpages/orders/view-order.php:415
-#: classes/class-pmpro-orders-list-table.php:1018
+#: classes/class-pmpro-orders-list-table.php:1019
 #, php-format
 msgid "Mark order # %s as paid"
 msgstr ""
@@ -4501,7 +4507,7 @@ msgstr ""
 
 #. translators: %s is the Order Code.
 #: adminpages/orders/view-order.php:430
-#: classes/class-pmpro-orders-list-table.php:960
+#: classes/class-pmpro-orders-list-table.php:961
 #, php-format
 msgid "Print or save order # %s as PDF"
 msgstr ""
@@ -4513,7 +4519,7 @@ msgstr ""
 
 #. translators: %s is the Order Code.
 #: adminpages/orders/view-order.php:438
-#: classes/class-pmpro-orders-list-table.php:981
+#: classes/class-pmpro-orders-list-table.php:982
 #, php-format
 msgid "Send order # %s via email"
 msgstr ""
@@ -4533,7 +4539,7 @@ msgstr ""
 
 #. translators: %s is the Order Code.
 #: adminpages/orders/view-order.php:472
-#: classes/class-pmpro-orders-list-table.php:1041
+#: classes/class-pmpro-orders-list-table.php:1042
 #, php-format
 msgid "Recheck payment status for order # %s"
 msgstr ""
@@ -4544,13 +4550,13 @@ msgstr ""
 
 #. translators: %s is the Order Code.
 #: adminpages/orders/view-order.php:487
-#: classes/class-pmpro-orders-list-table.php:875
+#: classes/class-pmpro-orders-list-table.php:876
 #, php-format
 msgid "Refund order %s at the payment gateway. This action is permanent. The user and admin will receive an email confirmation after the refund is processed. Are you sure you want to refund this order?"
 msgstr ""
 
 #: adminpages/orders/view-order.php:505
-#: classes/class-pmpro-orders-list-table.php:1030
+#: classes/class-pmpro-orders-list-table.php:1031
 #, php-format
 msgid "Refund order # %s"
 msgstr ""
@@ -4561,14 +4567,14 @@ msgstr ""
 
 #. translators: %s is the Order Code.
 #: adminpages/orders/view-order.php:516
-#: classes/class-pmpro-orders-list-table.php:840
+#: classes/class-pmpro-orders-list-table.php:841
 #, php-format
 msgid "Deleting orders is permanent and can affect active users. Are you sure you want to delete order %s?"
 msgstr ""
 
 #. translators: %s is the Order Code.
 #: adminpages/orders/view-order.php:533
-#: classes/class-pmpro-orders-list-table.php:948
+#: classes/class-pmpro-orders-list-table.php:949
 #, php-format
 msgid "Delete order # %s"
 msgstr ""
@@ -4642,7 +4648,7 @@ msgstr ""
 #: adminpages/pagesettings.php:139
 #: adminpages/wizard/save-steps.php:76
 #: includes/login.php:564
-#: includes/login.php:916
+#: includes/login.php:1001
 #: includes/menus.php:70
 #: includes/menus.php:74
 #: includes/menus.php:164
@@ -5198,7 +5204,7 @@ msgstr ""
 
 #: adminpages/reports/email_log.php:386
 #: classes/class-pmpro-discount-code-list-table.php:680
-#: classes/class-pmpro-orders-list-table.php:649
+#: classes/class-pmpro-orders-list-table.php:650
 #: classes/class-pmpro-subscriptions-list-table.php:447
 msgid "All Statuses"
 msgstr ""
@@ -5228,7 +5234,7 @@ msgstr ""
 #: adminpages/reports/memberships.php:60
 #: adminpages/reports/sales.php:59
 #: adminpages/reports/sales.php:893
-#: classes/class-pmpro-orders-list-table.php:660
+#: classes/class-pmpro-orders-list-table.php:661
 msgid "All Time"
 msgstr ""
 
@@ -5252,7 +5258,7 @@ msgstr ""
 
 #: adminpages/reports/email_log.php:412
 #: adminpages/reports/sales.php:642
-#: classes/class-pmpro-orders-list-table.php:662
+#: classes/class-pmpro-orders-list-table.php:663
 msgid "Custom Range"
 msgstr ""
 
@@ -5268,7 +5274,7 @@ msgstr ""
 
 #: adminpages/reports/email_log.php:418
 #: adminpages/reports/sales.php:665
-#: classes/class-pmpro-orders-list-table.php:674
+#: classes/class-pmpro-orders-list-table.php:675
 msgid "to"
 msgstr ""
 
@@ -5340,7 +5346,7 @@ msgstr ""
 #: adminpages/reports/logins.php:230
 #: adminpages/reports/memberships.php:58
 #: adminpages/reports/sales.php:57
-#: classes/class-pmpro-orders-list-table.php:666
+#: classes/class-pmpro-orders-list-table.php:667
 msgid "This Month"
 msgstr ""
 
@@ -5385,8 +5391,8 @@ msgstr ""
 #: adminpages/reports/memberships.php:378
 #: adminpages/reports/sales.php:698
 #: classes/class-pmpro-discount-code-list-table.php:702
-#: classes/class-pmpro-members-list-table.php:892
-#: classes/class-pmpro-orders-list-table.php:638
+#: classes/class-pmpro-members-list-table.php:893
+#: classes/class-pmpro-orders-list-table.php:639
 #: classes/class-pmpro-subscriptions-list-table.php:436
 #: classes/email-templates/class-pmpro-email-template-cancel-admin.php:167
 #: classes/email-templates/class-pmpro-email-template-cancel.php:160
@@ -5411,7 +5417,7 @@ msgstr ""
 #: adminpages/reports/logins.php:231
 #: adminpages/reports/memberships.php:59
 #: adminpages/reports/sales.php:58
-#: classes/class-pmpro-orders-list-table.php:668
+#: classes/class-pmpro-orders-list-table.php:669
 msgid "This Year"
 msgstr ""
 
@@ -5532,7 +5538,7 @@ msgstr ""
 
 #: adminpages/reports/memberships.php:417
 #: adminpages/reports/sales.php:703
-#: classes/class-pmpro-orders-list-table.php:684
+#: classes/class-pmpro-orders-list-table.php:685
 msgid "All Codes"
 msgstr ""
 
@@ -6063,7 +6069,7 @@ msgstr ""
 msgid "Order #%s"
 msgstr ""
 
-#: adminpages/templates/orders-print.php:250
+#: adminpages/templates/orders-print.php:252
 #, php-format
 msgid "Discount Code: %s"
 msgstr ""
@@ -6688,12 +6694,12 @@ msgstr ""
 msgid "Paid Memberships Pro has temporarily halted scheduled actions while additional tasks are added. Actions will resume automatically once this process is complete."
 msgstr ""
 
-#: classes/class-pmpro-action-scheduler.php:874
+#: classes/class-pmpro-action-scheduler.php:873
 #, php-format
 msgid "Missing table: %s"
 msgstr ""
 
-#: classes/class-pmpro-action-scheduler.php:898
+#: classes/class-pmpro-action-scheduler.php:897
 msgid "Missing priority column in actionscheduler_actions table (required for Action Scheduler 3.6+)"
 msgstr ""
 
@@ -7030,25 +7036,25 @@ msgid "unlimited"
 msgstr ""
 
 #: classes/class-pmpro-discount-code-list-table.php:650
-#: classes/class-pmpro-orders-list-table.php:613
+#: classes/class-pmpro-orders-list-table.php:614
 #: classes/class-pmpro-subscriptions-list-table.php:411
 msgid "Filter Results"
 msgstr ""
 
 #: classes/class-pmpro-discount-code-list-table.php:656
-#: classes/class-pmpro-orders-list-table.php:619
+#: classes/class-pmpro-orders-list-table.php:620
 #: classes/class-pmpro-subscriptions-list-table.php:417
 msgid "Clear Filters"
 msgstr ""
 
 #: classes/class-pmpro-discount-code-list-table.php:669
-#: classes/class-pmpro-orders-list-table.php:627
+#: classes/class-pmpro-orders-list-table.php:628
 #: classes/class-pmpro-subscriptions-list-table.php:425
 msgid "Filters"
 msgstr ""
 
 #: classes/class-pmpro-discount-code-list-table.php:670
-#: classes/class-pmpro-orders-list-table.php:628
+#: classes/class-pmpro-orders-list-table.php:629
 #: classes/class-pmpro-subscriptions-list-table.php:426
 msgid "Close filters"
 msgstr ""
@@ -7082,13 +7088,13 @@ msgid "Used Up"
 msgstr ""
 
 #: classes/class-pmpro-discount-code-list-table.php:711
-#: classes/class-pmpro-orders-list-table.php:718
+#: classes/class-pmpro-orders-list-table.php:719
 #: classes/class-pmpro-subscriptions-list-table.php:473
 msgid "Apply Filters"
 msgstr ""
 
 #: classes/class-pmpro-discount-code-list-table.php:713
-#: classes/class-pmpro-orders-list-table.php:720
+#: classes/class-pmpro-orders-list-table.php:721
 #: classes/class-pmpro-subscriptions-list-table.php:475
 msgid "Clear All"
 msgstr ""
@@ -7112,8 +7118,8 @@ msgid "No records match the selected filters. Nothing to export."
 msgstr ""
 
 #: classes/class-pmpro-exports.php:727
-#: classes/class-pmpro-exports.php:1229
-#: classes/class-pmpro-exports.php:1273
+#: classes/class-pmpro-exports.php:1230
+#: classes/class-pmpro-exports.php:1274
 msgid "Unable to write to export file."
 msgstr ""
 
@@ -7131,8 +7137,8 @@ msgstr ""
 #: classes/class-pmpro-field-group.php:487
 #: classes/class-pmpro-field.php:1665
 #: includes/login.php:730
-#: includes/login.php:876
-#: includes/login.php:888
+#: includes/login.php:961
+#: includes/login.php:973
 #: includes/profile.php:1294
 #: includes/profile.php:1307
 #: includes/profile.php:1314
@@ -7252,21 +7258,21 @@ msgid "You can also try searching:"
 msgstr ""
 
 #: classes/class-pmpro-members-list-table.php:332
-#: classes/class-pmpro-members-list-table.php:902
+#: classes/class-pmpro-members-list-table.php:903
 msgid "Cancelled Members"
 msgstr ""
 
 #: classes/class-pmpro-members-list-table.php:333
-#: classes/class-pmpro-members-list-table.php:903
+#: classes/class-pmpro-members-list-table.php:904
 msgid "Expired Members"
 msgstr ""
 
 #: classes/class-pmpro-members-list-table.php:334
-#: classes/class-pmpro-members-list-table.php:904
+#: classes/class-pmpro-members-list-table.php:905
 msgid "Old Members"
 msgstr ""
 
-#: classes/class-pmpro-members-list-table.php:890
+#: classes/class-pmpro-members-list-table.php:891
 #: blocks/build/component-content-visibility/index.js:1
 #: blocks/build/membership/index.js:1
 #: blocks/src/component-content-visibility/content-visibility-controls.js:85
@@ -7295,7 +7301,7 @@ msgstr ""
 
 #: classes/class-pmpro-orders-list-table.php:421
 #: pages/confirmation.php:120
-#: pages/invoice.php:431
+#: pages/invoice.php:433
 #: shortcodes/pmpro_account.php:562
 msgid "Pending"
 msgstr ""
@@ -7305,100 +7311,100 @@ msgstr ""
 msgid "Error"
 msgstr ""
 
-#: classes/class-pmpro-orders-list-table.php:598
+#: classes/class-pmpro-orders-list-table.php:599
 #: classes/class-pmpro-subscriptions-list-table.php:406
 msgid "No Gateway"
 msgstr ""
 
-#: classes/class-pmpro-orders-list-table.php:661
+#: classes/class-pmpro-orders-list-table.php:662
 msgid "Predefined"
 msgstr ""
 
-#: classes/class-pmpro-orders-list-table.php:667
+#: classes/class-pmpro-orders-list-table.php:668
 msgid "Last Month"
 msgstr ""
 
-#: classes/class-pmpro-orders-list-table.php:669
+#: classes/class-pmpro-orders-list-table.php:670
 msgid "Last Year"
 msgstr ""
 
-#: classes/class-pmpro-orders-list-table.php:697
+#: classes/class-pmpro-orders-list-table.php:698
 #: classes/class-pmpro-subscriptions-list-table.php:462
 msgid "All Gateways"
 msgstr ""
 
-#: classes/class-pmpro-orders-list-table.php:709
+#: classes/class-pmpro-orders-list-table.php:710
 msgid "All Orders"
 msgstr ""
 
-#: classes/class-pmpro-orders-list-table.php:710
+#: classes/class-pmpro-orders-list-table.php:711
 msgid "Paid Orders (> $0)"
 msgstr ""
 
-#: classes/class-pmpro-orders-list-table.php:711
+#: classes/class-pmpro-orders-list-table.php:712
 msgid "Free Orders ($0)"
 msgstr ""
 
 #. translators: %s is the Order Code.
-#: classes/class-pmpro-orders-list-table.php:834
-#: classes/class-pmpro-orders-list-table.php:905
+#: classes/class-pmpro-orders-list-table.php:835
+#: classes/class-pmpro-orders-list-table.php:906
 #, php-format
 msgid "View order # %s"
 msgstr ""
 
 #. translators: %s is the Order Code.
-#: classes/class-pmpro-orders-list-table.php:925
+#: classes/class-pmpro-orders-list-table.php:926
 #, php-format
 msgid "Copy order # %s"
 msgstr ""
 
-#: classes/class-pmpro-orders-list-table.php:1023
+#: classes/class-pmpro-orders-list-table.php:1024
 msgid "Mark Paid"
 msgstr ""
 
-#: classes/class-pmpro-orders-list-table.php:1032
+#: classes/class-pmpro-orders-list-table.php:1033
 #: classes/email-templates/class-pmpro-email-template-refund.php:53
 msgid "Refund"
 msgstr ""
 
-#: classes/class-pmpro-orders-list-table.php:1056
+#: classes/class-pmpro-orders-list-table.php:1057
 msgid "Recheck"
 msgstr ""
 
-#: classes/class-pmpro-orders-list-table.php:1097
+#: classes/class-pmpro-orders-list-table.php:1098
 #, php-format
 msgid "Edit member %s"
 msgstr ""
 
-#: classes/class-pmpro-orders-list-table.php:1140
+#: classes/class-pmpro-orders-list-table.php:1141
 msgid "edit"
 msgstr ""
 
-#: classes/class-pmpro-orders-list-table.php:1159
+#: classes/class-pmpro-orders-list-table.php:1160
 #: classes/gateways/class.pmprogateway_paypalexpress.php:671
-#: classes/gateways/class.pmprogateway_paypalstandard.php:255
+#: classes/gateways/class.pmprogateway_paypalstandard.php:257
 #: classes/gateways/class.pmprogateway_paypalwpp.php:306
 msgid "PayPal"
 msgstr ""
 
 #. translators: %s is the payment transaction ID.
-#: classes/class-pmpro-orders-list-table.php:1233
+#: classes/class-pmpro-orders-list-table.php:1234
 #, php-format
 msgid "Payment: %s"
 msgstr ""
 
 #. translators: %s is the subscription transaction ID.
-#: classes/class-pmpro-orders-list-table.php:1248
+#: classes/class-pmpro-orders-list-table.php:1249
 #, php-format
 msgid "Subscription: %s"
 msgstr ""
 
-#: classes/class-pmpro-orders-list-table.php:1249
+#: classes/class-pmpro-orders-list-table.php:1250
 #, php-format
 msgid "View subscription: %s"
 msgstr ""
 
-#: classes/class-pmpro-orders-list-table.php:1291
+#: classes/class-pmpro-orders-list-table.php:1292
 msgid "Renewal"
 msgstr ""
 
@@ -10050,7 +10056,7 @@ msgstr ""
 
 #: classes/gateways/class.pmprogateway_paypalexpress.php:187
 #: classes/gateways/class.pmprogateway_paypalexpress.php:266
-#: classes/gateways/class.pmprogateway_paypalstandard.php:162
+#: classes/gateways/class.pmprogateway_paypalstandard.php:164
 #: classes/gateways/class.pmprogateway_paypalwpp.php:162
 msgid "Gateway Account Email"
 msgstr ""
@@ -10058,14 +10064,14 @@ msgstr ""
 #: classes/gateways/class.pmprogateway_paypalexpress.php:195
 #: classes/gateways/class.pmprogateway_paypalexpress.php:272
 #: classes/gateways/class.pmprogateway_paypalwpp.php:170
-#: classes/gateways/class.pmprogateway_twocheckout.php:127
+#: classes/gateways/class.pmprogateway_twocheckout.php:129
 msgid "API Username"
 msgstr ""
 
 #: classes/gateways/class.pmprogateway_paypalexpress.php:203
 #: classes/gateways/class.pmprogateway_paypalexpress.php:278
 #: classes/gateways/class.pmprogateway_paypalwpp.php:178
-#: classes/gateways/class.pmprogateway_twocheckout.php:136
+#: classes/gateways/class.pmprogateway_twocheckout.php:138
 msgid "API Password"
 msgstr ""
 
@@ -10095,13 +10101,13 @@ msgstr ""
 
 #: classes/gateways/class.pmprogateway_paypalexpress.php:230
 #: classes/gateways/class.pmprogateway_paypalexpress.php:297
-#: classes/gateways/class.pmprogateway_paypalstandard.php:170
+#: classes/gateways/class.pmprogateway_paypalstandard.php:172
 #: classes/gateways/class.pmprogateway_paypalwpp.php:205
 msgid "IPN Handler URL"
 msgstr ""
 
 #: classes/gateways/class.pmprogateway_paypalexpress.php:233
-#: classes/gateways/class.pmprogateway_paypalstandard.php:173
+#: classes/gateways/class.pmprogateway_paypalstandard.php:175
 #: classes/gateways/class.pmprogateway_paypalwpp.php:208
 msgid "To fully integrate with PayPal, be sure to set your IPN Handler URL to "
 msgstr ""
@@ -10131,23 +10137,23 @@ msgstr ""
 
 #. translators: %s is the PayPal logo
 #: classes/gateways/class.pmprogateway_paypalexpress.php:667
-#: classes/gateways/class.pmprogateway_paypalstandard.php:251
+#: classes/gateways/class.pmprogateway_paypalstandard.php:253
 #: classes/gateways/class.pmprogateway_paypalwpp.php:302
 #, php-format
 msgid "Check Out With %s"
 msgstr ""
 
 #: classes/gateways/class.pmprogateway_paypalexpress.php:677
-#: classes/gateways/class.pmprogateway_paypalstandard.php:261
+#: classes/gateways/class.pmprogateway_paypalstandard.php:263
 #: classes/gateways/class.pmprogateway_paypalwpp.php:313
 #: pages/checkout.php:611
 msgid "Submit and Check Out"
 msgstr ""
 
 #: classes/gateways/class.pmprogateway_paypalexpress.php:677
-#: classes/gateways/class.pmprogateway_paypalstandard.php:261
+#: classes/gateways/class.pmprogateway_paypalstandard.php:263
 #: classes/gateways/class.pmprogateway_paypalwpp.php:313
-#: classes/gateways/class.pmprogateway_twocheckout.php:212
+#: classes/gateways/class.pmprogateway_twocheckout.php:214
 #: pages/checkout.php:611
 msgid "Submit and Confirm"
 msgstr ""
@@ -10175,7 +10181,7 @@ msgid "Error creating plan with PayPal."
 msgstr ""
 
 #: classes/gateways/class.pmprogateway_paypalexpress.php:1053
-#: classes/gateways/class.pmprogateway_paypalstandard.php:610
+#: classes/gateways/class.pmprogateway_paypalstandard.php:612
 #: classes/gateways/class.pmprogateway_paypalwpp.php:750
 msgid "Please contact the site owner or cancel your subscription from within PayPal to make sure you are not charged going forward."
 msgstr ""
@@ -10210,17 +10216,17 @@ msgstr ""
 msgid "Admin: There was a problem processing a refund for transaction ID %1$s. Gateway Error: %2$s."
 msgstr ""
 
-#: classes/gateways/class.pmprogateway_paypalstandard.php:61
+#: classes/gateways/class.pmprogateway_paypalstandard.php:63
 #: paid-memberships-pro.php:306
 msgid "PayPal Standard"
 msgstr ""
 
-#: classes/gateways/class.pmprogateway_paypalstandard.php:154
+#: classes/gateways/class.pmprogateway_paypalstandard.php:156
 #, php-format
 msgid "Note: We do not recommend using PayPal Standard. We suggest using PayPal Express, Website Payments Pro (Legacy), or PayPal Pro (Payflow Pro). <a target=\"_blank\" href=\"%s\" title=\"More information on why can be found here\">More information on why can be found here</a>."
 msgstr ""
 
-#: classes/gateways/class.pmprogateway_paypalstandard.php:594
+#: classes/gateways/class.pmprogateway_paypalstandard.php:596
 msgid "User requested cancellation"
 msgstr ""
 
@@ -10956,7 +10962,7 @@ msgstr ""
 
 #: classes/gateways/class.pmprogateway_stripe.php:3496
 #: classes/gateways/class.pmprogateway_stripe.php:3663
-#: includes/deprecated-gateways.php:2683
+#: includes/deprecated-gateways.php:2698
 msgid "Connect with Stripe"
 msgstr ""
 
@@ -11037,7 +11043,7 @@ msgid "Passed"
 msgstr ""
 
 #: classes/gateways/class.pmprogateway_stripe.php:3838
-#: includes/deprecated-gateways.php:2609
+#: includes/deprecated-gateways.php:2624
 msgid "Skipped"
 msgstr ""
 
@@ -11158,44 +11164,44 @@ msgstr ""
 msgid "Checkout session has not yet been completed."
 msgstr ""
 
-#: classes/gateways/class.pmprogateway_twocheckout.php:69
+#: classes/gateways/class.pmprogateway_twocheckout.php:71
 #: paid-memberships-pro.php:310
 msgid "2Checkout"
 msgstr ""
 
-#: classes/gateways/class.pmprogateway_twocheckout.php:122
+#: classes/gateways/class.pmprogateway_twocheckout.php:124
 msgid "2Checkout Settings"
 msgstr ""
 
-#: classes/gateways/class.pmprogateway_twocheckout.php:131
+#: classes/gateways/class.pmprogateway_twocheckout.php:133
 msgid "Go to Account &raquo; User Management in 2Checkout and create a user with API Access and API Updating."
 msgstr ""
 
-#: classes/gateways/class.pmprogateway_twocheckout.php:140
+#: classes/gateways/class.pmprogateway_twocheckout.php:142
 msgid "Password for the API user created."
 msgstr ""
 
-#: classes/gateways/class.pmprogateway_twocheckout.php:149
+#: classes/gateways/class.pmprogateway_twocheckout.php:151
 msgid "Click on the profile icon in 2Checkout to find your Account Number."
 msgstr ""
 
-#: classes/gateways/class.pmprogateway_twocheckout.php:154
+#: classes/gateways/class.pmprogateway_twocheckout.php:156
 msgid "Secret Word"
 msgstr ""
 
-#: classes/gateways/class.pmprogateway_twocheckout.php:158
+#: classes/gateways/class.pmprogateway_twocheckout.php:160
 msgid "Go to Account &raquo; Site Management. Look under Checkout Options to find the Secret Word."
 msgstr ""
 
-#: classes/gateways/class.pmprogateway_twocheckout.php:163
+#: classes/gateways/class.pmprogateway_twocheckout.php:165
 msgid "TwoCheckout INS URL"
 msgstr ""
 
-#: classes/gateways/class.pmprogateway_twocheckout.php:166
+#: classes/gateways/class.pmprogateway_twocheckout.php:168
 msgid "To fully integrate with 2Checkout, be sure to use the following for your INS URL and Approved URL"
 msgstr ""
 
-#: classes/gateways/class.pmprogateway_twocheckout.php:212
+#: classes/gateways/class.pmprogateway_twocheckout.php:214
 msgid "Check Out with 2Checkout"
 msgstr ""
 
@@ -11670,7 +11676,7 @@ msgstr ""
 #: pages/cancel.php:182
 #: pages/cancel.php:199
 #: pages/confirmation.php:140
-#: pages/invoice.php:466
+#: pages/invoice.php:468
 msgid "View Your Membership Account &rarr;"
 msgstr ""
 
@@ -11702,12 +11708,12 @@ msgid "<strong>Error:</strong> Captcha verification failed. Please try again."
 msgstr ""
 
 #. translators: %s is a comma-separated list of order meta keys.
-#: includes/checkout.php:205
+#: includes/checkout.php:206
 #, php-format
 msgid "Warning: Could not load the checkout data for this order (%s). Information submitted during checkout may not have been saved."
 msgstr ""
 
-#: includes/checkout.php:278
+#: includes/checkout.php:279
 msgid "Discount codes should be set on the $pmpro_level object."
 msgstr ""
 
@@ -13233,9 +13239,15 @@ msgstr ""
 msgid "This date has already passed. Checkout will fail until you set a new date."
 msgstr ""
 
+#. translators: 1 and 2: example date patterns. Do not translate the patterns.
+#: includes/date-patterns.php:579
+#, php-format
+msgid "This is not a valid date pattern, so it is ignored at checkout. Enter the year, month, and day in that order, separated by dashes, such as %1$s or %2$s."
+msgstr ""
+
 #: includes/deprecated-gateways.php:293
 #: includes/deprecated-gateways.php:1173
-#: includes/deprecated-gateways.php:2116
+#: includes/deprecated-gateways.php:2131
 msgid "This workflow is only available for deprecated gateways."
 msgstr ""
 
@@ -13329,7 +13341,7 @@ msgid "A different gateway must be active before this gateway can be removed."
 msgstr ""
 
 #: includes/deprecated-gateways.php:1187
-#: includes/deprecated-gateways.php:2021
+#: includes/deprecated-gateways.php:2036
 msgid "The Add PayPal Express Add On is active and still offers this gateway at checkout. Deactivate it before removing gateway data."
 msgstr ""
 
@@ -13343,7 +13355,7 @@ msgstr[1] ""
 
 #. translators: %d: Number of sandbox subscriptions.
 #: includes/deprecated-gateways.php:1210
-#: includes/deprecated-gateways.php:2036
+#: includes/deprecated-gateways.php:2051
 #, php-format
 msgid "%d sandbox subscription is still active for this gateway. Process it in the sandbox environment before removing gateway data."
 msgid_plural "%d sandbox subscriptions are still active for this gateway. Process them in the sandbox environment before removing gateway data."
@@ -13393,24 +13405,24 @@ msgstr[1] ""
 msgid "View these subscriptions"
 msgstr ""
 
-#: includes/deprecated-gateways.php:1732
+#: includes/deprecated-gateways.php:1735
 msgid "Activate the Legacy Gateways Add On"
 msgstr ""
 
-#: includes/deprecated-gateways.php:1739
+#: includes/deprecated-gateways.php:1750
 msgid "Install the Legacy Gateways Add On"
 msgstr ""
 
-#: includes/deprecated-gateways.php:1790
+#: includes/deprecated-gateways.php:1801
 msgid "Activate the Legacy Gateways Add On before you update to 4.0."
 msgstr ""
 
-#: includes/deprecated-gateways.php:1792
+#: includes/deprecated-gateways.php:1803
 msgid "Install the Legacy Gateways Add On before you update to 4.0."
 msgstr ""
 
 #. translators: %s is a list of gateway names.
-#: includes/deprecated-gateways.php:1797
+#: includes/deprecated-gateways.php:1808
 #, php-format
 msgid "Paid Memberships Pro 4.0 is available, and it removes the %s gateway."
 msgid_plural "Paid Memberships Pro 4.0 is available, and it removes the %s gateways."
@@ -13418,7 +13430,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s is the number of active subscriptions.
-#: includes/deprecated-gateways.php:1804
+#: includes/deprecated-gateways.php:1815
 #, php-format
 msgid "If you update without the Add On, checkout and renewals for your %s active subscription will stop."
 msgid_plural "If you update without the Add On, checkout and renewals for your %s active subscriptions will stop."
@@ -13426,17 +13438,17 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s is a list of gateway names.
-#: includes/deprecated-gateways.php:1810
+#: includes/deprecated-gateways.php:1821
 #, php-format
 msgid "If you update without the Add On, %s will stop working."
 msgstr ""
 
-#: includes/deprecated-gateways.php:1816
+#: includes/deprecated-gateways.php:1827
 msgid "Get ready for Paid Memberships Pro 4.0."
 msgstr ""
 
 #. translators: %s is a list of gateway names.
-#: includes/deprecated-gateways.php:1820
+#: includes/deprecated-gateways.php:1831
 #, php-format
 msgid "Version 4.0 isn't out yet. When it is, it won't include the deprecated %s gateway."
 msgid_plural "Version 4.0 isn't out yet. When it is, it won't include the deprecated %s gateways."
@@ -13444,13 +13456,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s is a list of gateway names.
-#: includes/deprecated-gateways.php:1827
+#: includes/deprecated-gateways.php:1838
 #, php-format
 msgid "Before you update, activate the free Legacy Gateways Add On to keep %s working, or switch to a supported gateway with the migration tool."
 msgstr ""
 
 #. translators: 1: List of gateway names. 2: Number of active subscriptions.
-#: includes/deprecated-gateways.php:1829
+#: includes/deprecated-gateways.php:1840
 #, php-format
 msgid "Before you update, activate the free Legacy Gateways Add On to keep %1$s working for your %2$s active subscription, or switch to a supported gateway with the migration tool."
 msgid_plural "Before you update, activate the free Legacy Gateways Add On to keep %1$s working for your %2$s active subscriptions, or switch to a supported gateway with the migration tool."
@@ -13458,13 +13470,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s is a list of gateway names.
-#: includes/deprecated-gateways.php:1832
+#: includes/deprecated-gateways.php:1843
 #, php-format
 msgid "Before you update, install the free Legacy Gateways Add On to keep %s working, or switch to a supported gateway with the migration tool."
 msgstr ""
 
 #. translators: 1: List of gateway names. 2: Number of active subscriptions.
-#: includes/deprecated-gateways.php:1834
+#: includes/deprecated-gateways.php:1845
 #, php-format
 msgid "Before you update, install the free Legacy Gateways Add On to keep %1$s working for your %2$s active subscription, or switch to a supported gateway with the migration tool."
 msgid_plural "Before you update, install the free Legacy Gateways Add On to keep %1$s working for your %2$s active subscriptions, or switch to a supported gateway with the migration tool."
@@ -13472,17 +13484,17 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s is the gateway name.
-#: includes/deprecated-gateways.php:1861
+#: includes/deprecated-gateways.php:1874
 #, php-format
 msgid "Migrate Off %s"
 msgstr ""
 
-#: includes/deprecated-gateways.php:1867
+#: includes/deprecated-gateways.php:1880
 msgid "Learn more"
 msgstr ""
 
 #. translators: %s is the number of active subscriptions.
-#: includes/deprecated-gateways.php:1903
+#: includes/deprecated-gateways.php:1916
 #, php-format
 msgid "If you update without the Legacy Gateways Add On, checkout and renewals for %s active subscription will stop."
 msgid_plural "If you update without the Legacy Gateways Add On, checkout and renewals for %s active subscriptions will stop."
@@ -13490,505 +13502,505 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s is a list of gateway names.
-#: includes/deprecated-gateways.php:1909
+#: includes/deprecated-gateways.php:1922
 #, php-format
 msgid "If you update without the Legacy Gateways Add On, %s will stop working."
 msgstr ""
 
-#: includes/deprecated-gateways.php:1921
+#: includes/deprecated-gateways.php:1934
 msgid "Don't update yet."
 msgstr ""
 
 #. translators: %s is a list of gateway names.
-#: includes/deprecated-gateways.php:1925
+#: includes/deprecated-gateways.php:1938
 #, php-format
 msgid "Your site uses %s, which 4.0 removes."
 msgstr ""
 
-#: includes/deprecated-gateways.php:1951
+#: includes/deprecated-gateways.php:1966
 msgid "The Stripe gateway is not available."
 msgstr ""
 
-#: includes/deprecated-gateways.php:1956
+#: includes/deprecated-gateways.php:1971
 msgid "Stripe is not connected for the current gateway environment."
 msgstr ""
 
-#: includes/deprecated-gateways.php:1986
+#: includes/deprecated-gateways.php:2001
 msgid "The workflow stopped unexpectedly. Start it again to continue; subscriptions that were already processed will be skipped."
 msgstr ""
 
-#: includes/deprecated-gateways.php:1987
+#: includes/deprecated-gateways.php:2002
 msgid "The dry run stopped unexpectedly. Start it again to preview the migration from the beginning."
 msgstr ""
 
-#: includes/deprecated-gateways.php:1995
+#: includes/deprecated-gateways.php:2010
 msgid "Paid Memberships Pro services are paused because this looks like a staging or development copy of your site. Resume services to use this workflow."
 msgstr ""
 
-#: includes/deprecated-gateways.php:1998
+#: includes/deprecated-gateways.php:2013
 msgid "Activate a different payment gateway before starting a migration."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2001
+#: includes/deprecated-gateways.php:2016
 msgid "There are no active subscriptions for this gateway in the current environment."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2005
+#: includes/deprecated-gateways.php:2020
 msgid "To migrate the remaining live subscriptions, set the gateway environment to Live and reload this page."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2006
+#: includes/deprecated-gateways.php:2021
 msgid "To process the remaining sandbox subscriptions, set the gateway environment to Sandbox/Testing and reload this page."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2013
+#: includes/deprecated-gateways.php:2028
 msgid "The last batch of the previous workflow is still finishing."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2018
+#: includes/deprecated-gateways.php:2033
 msgid "Gateway data cannot be removed while Paid Memberships Pro services are paused."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2024
+#: includes/deprecated-gateways.php:2039
 msgid "Gateway data cannot be removed while this is the active payment gateway."
 msgstr ""
 
 #. translators: %d: Number of live subscriptions.
-#: includes/deprecated-gateways.php:2029
+#: includes/deprecated-gateways.php:2044
 #, php-format
 msgid "%d live subscription is still active for this gateway. Live subscriptions must be migrated before gateway data can be removed, even while testing in the sandbox environment."
 msgid_plural "%d live subscriptions are still active for this gateway. Live subscriptions must be migrated before gateway data can be removed, even while testing in the sandbox environment."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/deprecated-gateways.php:2041
+#: includes/deprecated-gateways.php:2056
 msgid "A workflow is queued or running for this gateway."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2129
+#: includes/deprecated-gateways.php:2144
 msgid "Dry run started. No changes will be made."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2129
+#: includes/deprecated-gateways.php:2144
 msgid "Migration workflow started."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2133
+#: includes/deprecated-gateways.php:2148
 msgid "Workflow stopped."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2137
+#: includes/deprecated-gateways.php:2152
 msgid "Deprecated gateway data has been removed from this site."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2143
+#: includes/deprecated-gateways.php:2158
 msgid "Connect to Stripe before making it the active gateway."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2156
+#: includes/deprecated-gateways.php:2171
 msgid "Stripe is now the active payment gateway, but a webhook could not be created automatically. Set up the webhook from the Stripe gateway settings before migrating subscriptions."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2158
+#: includes/deprecated-gateways.php:2173
 msgid "Stripe is now the active payment gateway."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2165
+#: includes/deprecated-gateways.php:2180
 msgid "Invalid task."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2499
+#: includes/deprecated-gateways.php:2514
 #, php-format
 msgid "A migration is in progress: %1$d of %2$d subscriptions processed."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2501
+#: includes/deprecated-gateways.php:2516
 #, php-format
 msgid "A migration was stopped after processing %1$d of %2$d subscriptions."
 msgstr ""
 
 #. translators: %d: number of subscriptions.
-#: includes/deprecated-gateways.php:2509
+#: includes/deprecated-gateways.php:2524
 #, php-format
 msgid "%d subscription still needs to be cancelled in the gateway dashboard."
 msgid_plural "%d subscriptions still need to be cancelled in the gateway dashboard."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/deprecated-gateways.php:2519
+#: includes/deprecated-gateways.php:2534
 msgid "You Are Using a Deprecated Gateway"
 msgstr ""
 
 #. translators: %s is the gateway name.
-#: includes/deprecated-gateways.php:2523
+#: includes/deprecated-gateways.php:2538
 #, php-format
 msgid "The %s gateway has been deprecated and will not receive updates or support. To ensure your payments continue running smoothly, switch to a supported payment gateway."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2531
+#: includes/deprecated-gateways.php:2546
 msgid "PayPal Express Deprecation Hub"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2533
+#: includes/deprecated-gateways.php:2548
 msgid "About Deprecated Gateways"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2534
+#: includes/deprecated-gateways.php:2549
 msgid "How to Switch Payment Gateways"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2537
+#: includes/deprecated-gateways.php:2552
 msgid "Migrate Subscriptions Off This Gateway"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2590
+#: includes/deprecated-gateways.php:2605
 msgid "Live environment"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2591
+#: includes/deprecated-gateways.php:2606
 msgid "Sandbox environment"
 msgstr ""
 
 #. translators: %s: number of live subscriptions.
-#: includes/deprecated-gateways.php:2593
+#: includes/deprecated-gateways.php:2608
 #, php-format
 msgid "%s live subscriptions still need to be migrated. Switch the Gateway Environment to Live/Production, updating the gateway API keys as needed, then return to this page to migrate them."
 msgstr ""
 
 #. translators: %s: number of sandbox subscriptions.
-#: includes/deprecated-gateways.php:2595
+#: includes/deprecated-gateways.php:2610
 #, php-format
 msgid "%s sandbox subscriptions still need to be migrated. Switch the Gateway Environment to Sandbox/Testing, updating the gateway API keys as needed, then return to this page to migrate them."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2596
+#: includes/deprecated-gateways.php:2611
 msgid "No workflow has been run for this gateway in the current environment yet."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2597
+#: includes/deprecated-gateways.php:2612
 msgid "Migration in progress"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2598
+#: includes/deprecated-gateways.php:2613
 msgid "Dry run in progress"
 msgstr ""
 
 #. translators: %1$s: number processed, %2$s: total number.
-#: includes/deprecated-gateways.php:2600
+#: includes/deprecated-gateways.php:2615
 #, php-format
 msgid "%1$s of %2$s subscriptions processed"
 msgstr ""
 
 #. translators: %s: date and time.
-#: includes/deprecated-gateways.php:2602
+#: includes/deprecated-gateways.php:2617
 #, php-format
 msgid "Workflow completed %s"
 msgstr ""
 
 #. translators: %s: date and time.
-#: includes/deprecated-gateways.php:2604
+#: includes/deprecated-gateways.php:2619
 #, php-format
 msgid "Dry run completed %s. No changes were made."
 msgstr ""
 
 #. translators: %s: date and time.
-#: includes/deprecated-gateways.php:2606
+#: includes/deprecated-gateways.php:2621
 #, php-format
 msgid "Started %s"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2607
+#: includes/deprecated-gateways.php:2622
 msgid "Workflow stopped"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2608
+#: includes/deprecated-gateways.php:2623
 msgid "Complete"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2610
+#: includes/deprecated-gateways.php:2625
 msgid "Needs Review"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2611
+#: includes/deprecated-gateways.php:2626
 msgid "Some subscriptions need review. Search the migration log for \"[needs_review]\" entries and review each note before removing gateway data."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2612
+#: includes/deprecated-gateways.php:2627
 msgid "Some subscriptions were skipped. Search the migration log for \"[skipped]\" entries and handle them manually, or run the migration again and set \"Subscriptions With a Missed Payment\" to cancel and expire them."
 msgstr ""
 
 #. translators: %1$s: number of subscriptions, %2$s: environment label.
-#: includes/deprecated-gateways.php:2614
+#: includes/deprecated-gateways.php:2629
 #, php-format
 msgid "This will process %1$s active subscriptions in the %2$s and cancel them at the old gateway."
 msgstr ""
 
 #. translators: %1$s: number of subscriptions, %2$s: environment label.
-#: includes/deprecated-gateways.php:2616
+#: includes/deprecated-gateways.php:2631
 #, php-format
 msgid "Dry run: this will preview the migration of %1$s active subscriptions in the %2$s and record the planned outcomes in the migration log. No changes will be made and no emails will be sent."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2617
+#: includes/deprecated-gateways.php:2632
 msgid "Members WILL be emailed."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2618
+#: includes/deprecated-gateways.php:2633
 msgid "Members will NOT be emailed."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2619
+#: includes/deprecated-gateways.php:2634
 msgid "Members who do not add a payment method before their next payment date will have their membership cancelled."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2620
+#: includes/deprecated-gateways.php:2635
 msgid "Subscriptions with a missed payment (a next payment date in the past) will be cancelled and their memberships expired."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2621
+#: includes/deprecated-gateways.php:2636
 msgid "This gateway cannot cancel subscriptions automatically: each old subscription will only be marked cancelled in Paid Memberships Pro, and you must cancel it in the gateway dashboard yourself."
 msgstr ""
 
 #. translators: %s: number of subscriptions.
-#: includes/deprecated-gateways.php:2623
+#: includes/deprecated-gateways.php:2638
 #, php-format
 msgid "%s subscriptions were marked cancelled in Paid Memberships Pro but may still be active at the gateway. I have cancelled all of them in the gateway dashboard."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2624
+#: includes/deprecated-gateways.php:2639
 msgid "1 subscription was marked cancelled in Paid Memberships Pro but may still be active at the gateway. I have cancelled it in the gateway dashboard."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2625
+#: includes/deprecated-gateways.php:2640
 msgid "Continue?"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2626
+#: includes/deprecated-gateways.php:2641
 msgid "Download Migration Log"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2627
+#: includes/deprecated-gateways.php:2642
 msgid "Download Migration CSV"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2628
+#: includes/deprecated-gateways.php:2643
 msgid "No Migration CSV files were found for this gateway."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2629
+#: includes/deprecated-gateways.php:2644
 msgid "Stop this workflow? Subscriptions that were already processed stay processed. You can start the workflow again later to continue."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2630
+#: includes/deprecated-gateways.php:2645
 msgid "This will permanently delete the stored credentials for this gateway and stop loading it on this site. Your Migration Log and Migration CSV files are kept."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2631
+#: includes/deprecated-gateways.php:2646
 msgid "Something went wrong. Please reload the page and try again."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2632
+#: includes/deprecated-gateways.php:2647
 msgid "Preview Migration (Dry Run)"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2633
+#: includes/deprecated-gateways.php:2648
 msgid "Start Real Migration"
 msgstr ""
 
 #. translators: %s is the gateway name.
-#: includes/deprecated-gateways.php:2641
+#: includes/deprecated-gateways.php:2656
 #, php-format
 msgid "Move your active %s subscriptions to a supported payment gateway, let your members know what changed, and then remove the deprecated gateway from your site."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2643
+#: includes/deprecated-gateways.php:2658
 msgid "Learn more about the gateway migration tool"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2651
+#: includes/deprecated-gateways.php:2666
 msgid "Activate a new gateway"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2655
+#: includes/deprecated-gateways.php:2670
 msgid "Migrate subscriptions"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2659
+#: includes/deprecated-gateways.php:2674
 msgid "Remove gateway data"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2668
+#: includes/deprecated-gateways.php:2683
 msgid "First, connect Stripe."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2671
+#: includes/deprecated-gateways.php:2686
 msgid "First, activate a new payment gateway."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2672
+#: includes/deprecated-gateways.php:2687
 msgid "We recommend Stripe: it is the only gateway with an automatic migration flow. Each active subscription is recreated at Stripe with its price and billing schedule intact, and members add a payment method instead of checking out again."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2677
+#: includes/deprecated-gateways.php:2692
 msgid "Make Stripe the Active Gateway"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2678
+#: includes/deprecated-gateways.php:2693
 msgid "Your Stripe account is already connected in this environment."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2681
+#: includes/deprecated-gateways.php:2696
 msgid "Connecting to Stripe requires an administrator. Ask an administrator to connect Stripe from the Stripe gateway settings, then return here."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2688
+#: includes/deprecated-gateways.php:2703
 msgid "Prefer PayPal? The new PayPal Add On is also supported, but it cannot migrate subscriptions automatically. Your site will email members a link to check out again."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2689
+#: includes/deprecated-gateways.php:2704
 msgid "Get the PayPal Add On"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2696
-#: includes/deprecated-gateways.php:2700
+#: includes/deprecated-gateways.php:2711
+#: includes/deprecated-gateways.php:2715
 msgid "current environment"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2696
+#: includes/deprecated-gateways.php:2711
 msgid "Live subscriptions"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2700
+#: includes/deprecated-gateways.php:2715
 msgid "Sandbox subscriptions"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2707
+#: includes/deprecated-gateways.php:2722
 msgid "Manual cancellation required."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2709
+#: includes/deprecated-gateways.php:2724
 msgid "Each processed subscription is marked cancelled in Paid Memberships Pro and recorded as \"needs review\", but it stays active at the gateway until you cancel it in the gateway dashboard. Use the Migration CSV to work through the list; members are billed twice until each one is cancelled."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2714
+#: includes/deprecated-gateways.php:2729
 msgid "I understand that I must cancel each subscription in the gateway dashboard myself. A real migration cannot start until this is checked."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2722
+#: includes/deprecated-gateways.php:2737
 msgid "Your Recurring Payment Reminder email is customized."
 msgstr ""
 
 #. translators: %s: Liquid conditional tag.
-#: includes/deprecated-gateways.php:2726
+#: includes/deprecated-gateways.php:2741
 #, php-format
 msgid "Migrated Stripe members without a payment method get this reminder before their next payment date, but your version does not check for a missing payment method, so it tells them their membership will renew normally. Use %s in the subject and body to ask them to update their billing information, or reset the template to the default."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2730
+#: includes/deprecated-gateways.php:2745
 msgid "Edit the Recurring Payment Reminder email"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2736
+#: includes/deprecated-gateways.php:2751
 msgid "Go to Payment Settings"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2740
+#: includes/deprecated-gateways.php:2755
 msgid "All subscriptions have been migrated off this gateway. Removing gateway data permanently deletes this gateway's stored API credentials and stops loading the gateway. The migration log and Migration CSV files are kept as a record."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2741
+#: includes/deprecated-gateways.php:2756
 msgid "Migration CSVs for this gateway:"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2750
+#: includes/deprecated-gateways.php:2765
 msgid "Remove Gateway Data"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2758
+#: includes/deprecated-gateways.php:2773
 msgid "Migration Type"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2762
+#: includes/deprecated-gateways.php:2777
 msgid "Migrate to Stripe subscriptions"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2763
+#: includes/deprecated-gateways.php:2778
 msgid "Cancel subscriptions and set expiration dates"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2766
+#: includes/deprecated-gateways.php:2781
 msgid "Each subscription is recreated at Stripe with the same price and billing schedule, starting on its next payment date, and the old subscription is cancelled. Memberships don't change. The new subscription has no payment method on file: if the member doesn't add one by their next payment date, Stripe cancels it and the membership ends. Members in a trial period move to the regular price. Track these members on the Subscriptions list under Awaiting Payment Method."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2769
+#: includes/deprecated-gateways.php:2784
 msgid "Each old subscription is cancelled and the membership is set to expire on its next payment date. To stay, members check out again at your current level pricing, so they lose any grandfathered price or billing schedule."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2775
+#: includes/deprecated-gateways.php:2790
 msgid "Member Emails"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2779
+#: includes/deprecated-gateways.php:2794
 msgid "Email members about the change"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2780
+#: includes/deprecated-gateways.php:2795
 msgid "Do not email members"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2783
+#: includes/deprecated-gateways.php:2798
 msgid "Send each migrated member one email when their subscription is processed: the Stripe migration email asks them to add a payment method, and the checkout required email asks them to check out again. To send through your own email service instead, choose \"Do not email members\" and use the Migration CSV after the migration. Either way, members still get your site's regular automatic emails: Stripe members without a payment method get a recurring payment reminder asking them to add one, and expiring members get the standard expiration warning."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2784
+#: includes/deprecated-gateways.php:2799
 msgid "Edit the Stripe migration email"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2786
+#: includes/deprecated-gateways.php:2801
 msgid "Edit the checkout required email"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2792
+#: includes/deprecated-gateways.php:2807
 msgid "Subscriptions With a Missed Payment"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2796
+#: includes/deprecated-gateways.php:2811
 msgid "Skip them and log them for manual review"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2797
+#: includes/deprecated-gateways.php:2812
 msgid "Cancel them and expire the membership"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2799
+#: includes/deprecated-gateways.php:2814
 msgid "A next payment date in the past (or none at all) usually means a payment notification from the old gateway never arrived, so the gateway may still be billing the member. Skip leaves these subscriptions alone and lists them in the migration log to check by hand. Cancel and expire cancels them at the old gateway and ends the membership three days after the migration runs. This applies to either migration type."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2804
+#: includes/deprecated-gateways.php:2819
 msgid "Dry Run"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2809
+#: includes/deprecated-gateways.php:2824
 msgid "Preview the migration without making any changes"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2811
+#: includes/deprecated-gateways.php:2826
 msgid "Records what would happen to each subscription in the migration log without changing anything or sending email. Some gateway errors only show up during a real migration."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2817
+#: includes/deprecated-gateways.php:2832
 msgid "Dry run is off, so this is a real migration. These changes are permanent and cannot be undone: subscriptions will be migrated and cancelled at the old gateway."
 msgstr ""
 
-#: includes/deprecated-gateways.php:2820
+#: includes/deprecated-gateways.php:2835
 msgid "Start Migration"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2821
+#: includes/deprecated-gateways.php:2836
 msgid "Stop Workflow"
 msgstr ""
 
-#: includes/deprecated-gateways.php:2826
+#: includes/deprecated-gateways.php:2841
 msgid "View the full migration log"
 msgstr ""
 
@@ -14560,7 +14572,7 @@ msgid " You must be a !!levels!! member to access this content."
 msgstr ""
 
 #: includes/functions.php:2435
-#: includes/login.php:923
+#: includes/login.php:1008
 msgid "Join Now"
 msgstr ""
 
@@ -14723,7 +14735,7 @@ msgstr ""
 #: includes/login.php:305
 #: includes/login.php:329
 #: includes/login.php:623
-#: includes/login.php:898
+#: includes/login.php:983
 msgid "Reset Password"
 msgstr ""
 
@@ -14746,7 +14758,7 @@ msgid "<strong>Error:</strong> The username field is empty."
 msgstr ""
 
 #: includes/login.php:376
-#: includes/login.php:1088
+#: includes/login.php:1175
 msgid "<strong>Error:</strong> The password field is empty."
 msgstr ""
 
@@ -14836,7 +14848,7 @@ msgstr ""
 
 #: includes/login.php:670
 #: includes/login.php:709
-#: includes/login.php:880
+#: includes/login.php:965
 #: includes/profile.php:1298
 #: includes/scripts.php:58
 #: includes/scripts.php:101
@@ -14858,54 +14870,54 @@ msgstr ""
 msgid "Get New Password"
 msgstr ""
 
-#: includes/login.php:836
-#: includes/login.php:845
+#: includes/login.php:921
+#: includes/login.php:930
 msgid "Your password reset link appears to be invalid. Please request a new link below."
 msgstr ""
 
-#: includes/login.php:838
-#: includes/login.php:847
+#: includes/login.php:923
+#: includes/login.php:932
 msgid "Your password reset link has expired. Please request a new link below."
 msgstr ""
 
-#: includes/login.php:875
+#: includes/login.php:960
 #: includes/profile.php:1306
 msgid "New Password"
 msgstr ""
 
-#: includes/login.php:887
+#: includes/login.php:972
 #: includes/profile.php:1313
 msgid "Confirm New Password"
 msgstr ""
 
-#: includes/login.php:894
+#: includes/login.php:979
 #: includes/profile.php:1320
 #: includes/scripts.php:98
 msgid "Strength Indicator"
 msgstr ""
 
-#: includes/login.php:925
+#: includes/login.php:1010
 msgid "Register"
 msgstr ""
 
-#: includes/login.php:930
+#: includes/login.php:1015
 msgid "Lost Password?"
 msgstr ""
 
-#: includes/login.php:1029
+#: includes/login.php:1116
 msgid "Invalid Request"
 msgstr ""
 
 #. translators: a generated link to the user's account or profile page
 #. translators: the current user's display name
-#: includes/login.php:1213
+#: includes/login.php:1300
 #: pages/confirmation.php:111
 #: shortcodes/pmpro_account.php:79
 #, php-format
 msgid "Welcome, %s"
 msgstr ""
 
-#: includes/login.php:1250
+#: includes/login.php:1337
 #: includes/menus.php:80
 #: includes/menus.php:83
 #: includes/menus.php:173
@@ -14913,11 +14925,11 @@ msgstr ""
 msgid "Log Out"
 msgstr ""
 
-#: includes/login.php:1285
+#: includes/login.php:1372
 msgid "Missing request ID."
 msgstr ""
 
-#: includes/login.php:1289
+#: includes/login.php:1376
 msgid "Missing confirm key."
 msgstr ""
 
@@ -15141,7 +15153,7 @@ msgid "Total Paid"
 msgstr ""
 
 #: includes/profile.php:709
-#: pages/invoice.php:400
+#: pages/invoice.php:402
 #: shortcodes/pmpro_account.php:526
 msgid "Order History"
 msgstr ""
@@ -15783,7 +15795,7 @@ msgstr ""
 msgid "Expires In"
 msgstr ""
 
-#: pages/invoice.php:468
+#: pages/invoice.php:470
 msgid "&larr; View All Orders"
 msgstr ""
 
@@ -15841,13 +15853,13 @@ msgid "Braintree"
 msgstr ""
 
 #: preheaders/billing.php:127
-#: preheaders/checkout.php:345
+#: preheaders/checkout.php:360
 msgid "Nonce security check failed."
 msgstr ""
 
 #: preheaders/billing.php:232
-#: preheaders/checkout.php:403
-#: preheaders/checkout.php:571
+#: preheaders/checkout.php:418
+#: preheaders/checkout.php:586
 msgid "Please complete all required fields."
 msgstr ""
 
@@ -15860,7 +15872,7 @@ msgstr ""
 msgid "Information updated. <a href=\"%s\">&laquo; back to my account</a>"
 msgstr ""
 
-#: preheaders/billing.php:295
+#: preheaders/billing.php:303
 msgid "Error updating billing information."
 msgstr ""
 
@@ -15884,88 +15896,88 @@ msgstr ""
 msgid "Your recurring subscription has been cancelled. Your active membership will expire on %s."
 msgstr ""
 
-#: preheaders/checkout.php:66
-#: preheaders/checkout.php:579
+#: preheaders/checkout.php:81
+#: preheaders/checkout.php:594
 msgid "Invalid gateway."
 msgstr ""
 
-#: preheaders/checkout.php:101
+#: preheaders/checkout.php:116
 msgid "Checkout: Payment Information"
 msgstr ""
 
-#: preheaders/checkout.php:106
+#: preheaders/checkout.php:121
 msgid "Set Up Your Account"
 msgstr ""
 
-#: preheaders/checkout.php:351
+#: preheaders/checkout.php:366
 msgid "There are JavaScript errors on the page. Please contact the webmaster."
 msgstr ""
 
-#: preheaders/checkout.php:356
-#: preheaders/checkout.php:582
+#: preheaders/checkout.php:371
+#: preheaders/checkout.php:597
 msgid "Are you a spammer?"
 msgstr ""
 
-#: preheaders/checkout.php:374
-#: preheaders/checkout.php:467
+#: preheaders/checkout.php:389
+#: preheaders/checkout.php:482
 msgid "Checkout checks failed."
 msgstr ""
 
-#: preheaders/checkout.php:406
+#: preheaders/checkout.php:421
 msgid "Your passwords do not match. Please try again."
 msgstr ""
 
-#: preheaders/checkout.php:411
+#: preheaders/checkout.php:426
 msgid "Your email addresses do not match. Please try again."
 msgstr ""
 
-#: preheaders/checkout.php:416
-#: preheaders/checkout.php:574
+#: preheaders/checkout.php:431
+#: preheaders/checkout.php:589
 msgid "The email address entered is in an invalid format. Please try again."
 msgstr ""
 
-#: preheaders/checkout.php:430
+#: preheaders/checkout.php:445
 msgid "That username is already taken. Please try another."
 msgstr ""
 
-#: preheaders/checkout.php:437
+#: preheaders/checkout.php:452
 msgid "That email address is already in use. Please log in, or use a different email address."
 msgstr ""
 
-#: preheaders/checkout.php:484
+#: preheaders/checkout.php:499
 msgid "User creation checks failed."
 msgstr ""
 
-#: preheaders/checkout.php:525
+#: preheaders/checkout.php:540
 msgid "There was an error setting up your account. Please contact us."
 msgstr ""
 
-#: preheaders/checkout.php:599
+#: preheaders/checkout.php:614
 msgid "Order creation checks failed."
 msgstr ""
 
-#: preheaders/checkout.php:648
+#: preheaders/checkout.php:663
 msgid "Payment accepted."
 msgstr ""
 
-#: preheaders/checkout.php:666
+#: preheaders/checkout.php:681
 msgid "Unknown error generating account. Please contact us to set up your membership."
 msgstr ""
 
-#: preheaders/checkout.php:708
+#: preheaders/checkout.php:723
 msgid "IMPORTANT: Something went wrong while processing your checkout. Your credit card authorized, but we cancelled the order immediately. You should not try to submit this form again. Please contact the site owner to fix this issue."
 msgstr ""
 
-#: preheaders/checkout.php:711
+#: preheaders/checkout.php:726
 msgid "IMPORTANT: Something went wrong while processing your checkout. Your credit card was charged, but we couldn't assign your membership. You should not submit this form again. Please contact the site owner to fix this issue."
 msgstr ""
 
-#: preheaders/checkout.php:719
+#: preheaders/checkout.php:734
 #, php-format
 msgid "You must <a href=\"%s\">set up a Payment Gateway</a> before any payments will be processed."
 msgstr ""
 
-#: preheaders/checkout.php:721
+#: preheaders/checkout.php:736
 msgid "A Payment Gateway must be set up before any payments will be processed."
 msgstr ""
 

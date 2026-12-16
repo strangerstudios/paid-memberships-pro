@@ -569,6 +569,21 @@ function pmpro_render_date_pattern_builder( $field_prefix, $existing_value ) {
 				<div class="notice notice-alt notice-error inline">
 					<p><?php esc_html_e( 'This date has already passed. Checkout will fail until you set a new date.', 'paid-memberships-pro' ); ?></p>
 				</div>
+			<?php } elseif ( '' !== $custom_pattern && ! pmpro_is_valid_date_pattern( $custom_pattern ) ) { ?>
+				<div class="notice notice-alt notice-error inline">
+					<p>
+						<?php
+						echo esc_html(
+							sprintf(
+								/* translators: 1 and 2: example date patterns. Do not translate the patterns. */
+								__( 'This is not a valid date pattern, so it is ignored at checkout. Enter the year, month, and day in that order, separated by dashes, such as %1$s or %2$s.', 'paid-memberships-pro' ),
+								'Y-12-31',
+								( (int) current_time( 'Y' ) + 1 ) . '-12-31'
+							)
+						);
+						?>
+					</p>
+				</div>
 			<?php } ?>
 		</span>
 	</div>

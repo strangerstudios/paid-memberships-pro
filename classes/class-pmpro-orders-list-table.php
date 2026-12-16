@@ -445,7 +445,8 @@ class PMPro_Orders_List_Table extends WP_List_Table {
 				$sqlQuery .= 'WHERE (1=2 ';
 				// If there's a colon in the search string, make the search smarter.
 				if ( in_array( $search_key, array( 'login', 'nicename', 'email', 'url', 'display_name' ), true ) ) {
-					$key_column = 'u.user_' . $search_key; // All search key options above are safe for use in a query.
+					// All search key options above are safe for use in a query. The display name column has no user_ prefix.
+					$key_column = 'display_name' === $search_key ? 'u.display_name' : 'u.user_' . $search_key;
 					$sqlQuery .= " OR $key_column LIKE '%" . esc_sql( $s ) . "%' ";
 				} else {
 					// Assume order table column.

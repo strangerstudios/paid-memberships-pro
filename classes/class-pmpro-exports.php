@@ -1125,7 +1125,8 @@ class PMPro_Exports {
 			set_transient( 'pmpro_export_token_' . $record['id'], $record['token'], 7 * DAY_IN_SECONDS );
 		}
 		unset( $to_store['token'] );
-		update_user_meta( (int) $record['user_id'], $key, wp_json_encode( $to_store ) );
+		// update_user_meta() strips slashes, so slash the JSON to keep its escapes (accents, quotes, backslashes) intact.
+		update_user_meta( (int) $record['user_id'], $key, wp_slash( wp_json_encode( $to_store ) ) );
 	}
 
 	/**
@@ -1618,13 +1619,17 @@ class PMPro_Exports {
 		$s = str_replace( '*', '%', $s );
 		if ( ! empty( $search_key ) ) {
 			if ( in_array( $search_key, array( 'login', 'nicename', 'email', 'url', 'display_name' ), true ) ) {
-				$key_column = 'u.user_' . $search_key;
+				// The display name column has no user_ prefix.
+				$key_column = 'display_name' === $search_key ? 'u.display_name' : 'u.user_' . $search_key;
 				return " AND $key_column LIKE '%" . esc_sql( $s ) . "%' ";
 			} elseif ( in_array( $search_key, array( 'discount', 'discount_code', 'dc' ), true ) ) {
 				$user_ids = $wpdb->get_col( "SELECT dcu.user_id FROM {$wpdb->pmpro_discount_codes_uses} dcu LEFT JOIN {$wpdb->pmpro_discount_codes} dc ON dcu.code_id = dc.id WHERE dc.code = '" . esc_sql( $s ) . "'" );
 				if ( empty( $user_ids ) ) {
 					$user_ids = array( 0 ); }
 				return ' AND u.ID IN(' . implode( ',', array_map( 'intval', $user_ids ) ) . ') ';
+			} elseif ( 'subscription_transaction_id' === $search_key ) {
+				// Match the Members List: an active membership with a subscription for that level.
+				return " AND mu.status = 'active' AND EXISTS ( SELECT 1 FROM {$wpdb->pmpro_subscriptions} s WHERE s.user_id = mu.user_id AND s.membership_level_id = mu.membership_id AND s.subscription_transaction_id LIKE '%" . esc_sql( $s ) . "%' ) ";
 			} else {
 				$user_ids = $wpdb->get_col( "SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key = '" . esc_sql( $search_key ) . "' AND meta_value LIKE '%" . esc_sql( $s ) . "%'" );
 				if ( empty( $user_ids ) ) {
@@ -1638,7 +1643,8 @@ class PMPro_Exports {
 			// Exclude pmpro_export_* meta keys: the export record itself is stored in the
 			// exporting admin's usermeta (containing the search term in its JSON), which would
 			// otherwise cause the admin to appear as the first row of every export.
-			return " AND ( u.user_login LIKE '%" . esc_sql( $s ) . "%' OR u.user_email LIKE '%" . esc_sql( $s ) . "%' OR (um.meta_value LIKE '%" . esc_sql( $s ) . "%' AND um.meta_key NOT LIKE 'pmpro\\_export%') OR u.display_name LIKE '%" . esc_sql( $s ) . "%' ) ";
+			// Like the Members List, also match the ID of an active subscription for the membership.
+			return " AND ( u.user_login LIKE '%" . esc_sql( $s ) . "%' OR u.user_email LIKE '%" . esc_sql( $s ) . "%' OR (um.meta_value LIKE '%" . esc_sql( $s ) . "%' AND um.meta_key NOT LIKE 'pmpro\\_export%') OR u.display_name LIKE '%" . esc_sql( $s ) . "%' OR EXISTS ( SELECT 1 FROM {$wpdb->pmpro_subscriptions} s WHERE s.user_id = mu.user_id AND s.membership_level_id = mu.membership_id AND s.status = 'active' AND s.subscription_transaction_id LIKE '%" . esc_sql( $s ) . "%' ) ) ";
 		}
 	}
 
@@ -1811,7 +1817,8 @@ class PMPro_Exports {
 			$like       = '%' . $wpdb->esc_like( $search_val ) . '%';
 
 			if ( in_array( $search_key, array( 'login', 'nicename', 'email', 'url', 'display_name' ), true ) ) {
-				$column = 'u.user_' . $search_key;
+				// The display name column has no user_ prefix.
+				$column = 'display_name' === $search_key ? 'u.display_name' : 'u.user_' . $search_key;
 			} else {
 				$column = 'o.' . preg_replace( '/[^a-zA-Z0-9_]/', '', $search_key );
 			}

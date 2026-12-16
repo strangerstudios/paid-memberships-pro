@@ -45,6 +45,7 @@ function pmpro_remove_frontend_login_hooks() {
 		remove_action( 'login_form_rp', 'pmpro_reset_password_redirect' );
 		remove_action( 'login_form_resetpass', 'pmpro_reset_password_redirect' );
 		remove_action( 'login_form_lostpassword', 'pmpro_lost_password_redirect' );
+		remove_action( 'template_redirect', 'pmpro_reset_password_key_to_cookie' );
 		remove_action( 'wp', 'pmpro_login_head' );
 		remove_action( 'login_init', 'pmpro_login_head' );
 	}
