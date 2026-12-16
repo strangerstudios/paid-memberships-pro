@@ -72,7 +72,7 @@ function pmpro_init_recaptcha() {
 	}
 }
 add_action( 'pmpro_checkout_preheader', 'pmpro_init_recaptcha' );
-add_action( 'pmpro_billing_preheader', 'pmpro_init_recaptcha', 9 ); // Run before the Stripe class loads pmpro-stripe.js
+add_action( 'pmpro_billing_preheader', 'pmpro_init_recaptcha', 9 ); // Must run before pmpro-stripe.js is loaded, which the Stripe class does later on pmpro_billing_after_preheader.
 
 /**
  * Outputs the HTML needed to display ReCAPTCHA in a form.
