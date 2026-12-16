@@ -391,7 +391,7 @@
 	 * If this sale already completed the order, the notification is for a later payment
 	 * and its amount is not compared with the order.
 	 *
-	 * @since TBD
+	 * @since 3.9.5
 	 *
 	 * @param MemberOrder $morder  The order named in the notification.
 	 * @param string      $sale_id The 2Checkout sale number from the notification.
@@ -430,7 +430,7 @@
 	 *
 	 * The currency is only checked when 2Checkout sends one.
 	 *
-	 * @since TBD
+	 * @since 3.9.5
 	 *
 	 * @param string $currency The currency code from the request.
 	 * @return bool True if no currency was sent or it matches the site's currency.

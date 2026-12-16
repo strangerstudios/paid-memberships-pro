@@ -826,7 +826,7 @@ add_action( 'login_form_resetpass', 'pmpro_reset_password_redirect' );
  * The name starts like the cookie that wp-login.php uses, so server and cache rules
  * written for that cookie also match this one.
  *
- * @since TBD
+ * @since 3.9.5
  *
  * @return string
  */
@@ -837,7 +837,7 @@ function pmpro_get_reset_password_cookie_name() {
 /**
  * Delete the cookie that holds the password reset key and login.
  *
- * @since TBD
+ * @since 3.9.5
  */
 function pmpro_delete_reset_password_cookie() {
 	setcookie( pmpro_get_reset_password_cookie_name(), ' ', time() - YEAR_IN_SECONDS, COOKIEPATH, COOKIE_DOMAIN, is_ssl(), true );
@@ -853,7 +853,7 @@ function pmpro_delete_reset_password_cookie() {
  * Some hosts and browsers drop the cookie. The key is only removed once the cookie has come
  * back, so on those the form still works with the key in the URL.
  *
- * @since TBD
+ * @since 3.9.5
  */
 function pmpro_reset_password_key_to_cookie() {
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- The emailed reset key is the credential. It is checked with check_password_reset_key() when the form is shown and when it is submitted.
