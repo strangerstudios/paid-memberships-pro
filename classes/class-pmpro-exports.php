@@ -1812,7 +1812,8 @@ class PMPro_Exports {
 			$like       = '%' . $wpdb->esc_like( $search_val ) . '%';
 
 			if ( in_array( $search_key, array( 'login', 'nicename', 'email', 'url', 'display_name' ), true ) ) {
-				$column = 'u.user_' . $search_key;
+				// The display name column has no user_ prefix.
+				$column = 'display_name' === $search_key ? 'u.display_name' : 'u.user_' . $search_key;
 			} else {
 				$column = 'o.' . preg_replace( '/[^a-zA-Z0-9_]/', '', $search_key );
 			}
