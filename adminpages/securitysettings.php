@@ -358,7 +358,7 @@ location ~ ^/wp-content/uploads/pmpro-[^/]+/ {
 		$installed_security_plugins = array();
 
 		// Check if PMPro Hosting is installed.
-		$pmpro_max_status = getenv( 'PMPRO_HOSTING' ) === '1' ? 'active' : 'not-installed';
+		$pmpro_max_status = '1' === get_option( 'pmpro_hosting_site' ) ? 'active' : 'not-installed';
 		if ( $pmpro_max_status === 'active' ) {
 			$installed_security_plugins[] = array( 'pmpro-hosting/pmpro-hosting.php', __( 'PMPro Max', 'paid-memberships-pro' ) );
 		}
