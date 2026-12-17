@@ -217,6 +217,13 @@
 
 		?>
 		<hr class="wp-header-end">
+		<?php
+		// Show the result of deleting a level.
+		if ( ! empty( $page_msg ) ) { ?>
+			<div class="inline notice notice-large <?php echo $page_msg > 0 ? 'notice-success' : 'notice-error'; ?>">
+				<p><?php echo wp_kses_post( $page_msgt ); ?></p>
+			</div>
+		<?php } ?>
 		<?php if( empty( $s ) && count( $reordered_levels ) === 0 ) { ?>
 			<div class="pmpro-new-install">
 				<h2><?php esc_html_e( 'No Membership Levels Found', 'paid-memberships-pro' ); ?></h2>
@@ -407,7 +414,7 @@
 												$delete_text = esc_html(
 													sprintf(
 														// translators: %s is the Level Name.
-														__( "Are you sure you want to delete membership level %s? All payment subscriptions for this level will be cancelled.", 'paid-memberships-pro' ),
+														__( "Are you sure you want to delete membership level %s? A level with active members or active subscriptions will not be deleted.", 'paid-memberships-pro' ),
 														$level->name
 													)
 												);
