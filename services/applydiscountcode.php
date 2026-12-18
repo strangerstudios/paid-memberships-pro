@@ -98,6 +98,12 @@
 		}
 	}
 
+	// Hide the confirmation message if not an admin or member, like the REST API does.
+	if ( ! empty( $combined_level->confirmation )
+		&& ! pmpro_hasMembershipLevel( $combined_level->id )
+		&& ! current_user_can( 'pmpro_edit_members' ) ) {
+		$combined_level->confirmation = '';
+	}
 
 	?>
 	<script>
