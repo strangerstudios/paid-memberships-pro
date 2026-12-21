@@ -90,13 +90,13 @@ if($period == "daily")
 elseif($period == "monthly")
 {
 	$startdate = $year . '-01-01';
-	$enddate = strval(intval($year)+1) . '-01-01';
+	$enddate = $year . '-12-31';
 	$date_function = 'MONTH';
 }
 elseif($period == "annual")
 {
 	$startdate = '1970-01-01';	//all time
-	$enddate = strval(intval($thisyear)+1) . '-01-01';
+	$enddate = $thisyear . '-12-31';
 	$date_function = 'YEAR';
 }
 
@@ -119,7 +119,7 @@ if (
 	$sqlQuery .= "WHERE mu.startdate >= '" . esc_sql( $startdate ) . "' ";
 
 	if ( ! empty( $enddate ) ) {
-		$sqlQuery .= "AND mu.startdate <= '" . esc_sql( $enddate ) . "' ";
+		$sqlQuery .= "AND mu.startdate <= '" . esc_sql( $enddate ) . " 23:59:59' ";
 	}
 }
 
@@ -206,7 +206,7 @@ $dates = ( ! empty( $cols ) ) ? $cols : $dates;
 // Signups vs. all
 if ( $type === "signup_v_cancel" || $type === "signup_v_expiration" || $type === "signup_v_all" )
 {
-	$sqlQuery = "SELECT $date_function(mu1.modified) as date, COUNT(DISTINCT mu1.user_id) as cancellations
+	$sqlQuery = "SELECT $date_function(mu1.enddate) as date, COUNT(DISTINCT mu1.user_id) as cancellations
 	FROM $wpdb->pmpro_memberships_users mu1 ";
 
 	//restrict by discount code
@@ -222,7 +222,7 @@ if ( $type === "signup_v_cancel" || $type === "signup_v_expiration" || $type ===
 		$sqlQuery .= "WHERE mu1.status IN('inactive','expired','cancelled','admin_cancelled') ";
 
 	$sqlQuery .= "AND mu1.enddate >= '" . esc_sql( $startdate ) . "'
-	AND mu1.enddate < '" . esc_sql( $enddate ) . "' ";
+	AND mu1.enddate <= '" . esc_sql( $enddate ) . " 23:59:59' ";
 
 	//restrict by level
 	if ( ! empty( $l ) ) {

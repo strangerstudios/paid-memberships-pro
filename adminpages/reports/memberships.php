@@ -172,11 +172,11 @@ function pmpro_report_memberships_page() {
 		$date_function = 'DAY';
 	} elseif ( $period == 'monthly' ) {
 		$startdate     = $year . '-01-01';
-		$enddate       = strval( intval( $year ) + 1 ) . '-01-01';
+		$enddate       = $year . '-12-31';
 		$date_function = 'MONTH';
 	} elseif ( $period == 'annual' ) {
 		$startdate     = '1970-01-01';  // all time
-		$enddate       = strval( intval( $thisyear ) + 1 ) . '-01-01';
+		$enddate       = $thisyear . '-12-31';
 		$date_function = 'YEAR';
 	}
 
@@ -184,8 +184,7 @@ function pmpro_report_memberships_page() {
 	$gateway_environment = get_option( "pmpro_gateway_environment");
 
 	// Get signups.
-	$sqlQuery = "SELECT $date_function(mu.startdate) as date, COUNT(DISTINCT mu.user_id) as signups
-	FROM $wpdb->pmpro_memberships_users mu ";
+	$sqlQuery = "FROM $wpdb->pmpro_memberships_users mu ";
 
 	if ( ! empty( $discount_code ) ) {
 		$sqlQuery .= "LEFT JOIN $wpdb->pmpro_discount_codes_uses dc ON mu.user_id = dc.user_id ";
@@ -202,7 +201,11 @@ function pmpro_report_memberships_page() {
 		$sqlQuery .= "AND dc.code_id = '" . esc_sql( $discount_code ) . "' ";
 	}
 
-	$sqlQuery .= ' GROUP BY date ORDER BY date ';
+	// Total signups for the whole period, counting each user once (matches the Membership Stats widget).
+	$signups_total = (int) $wpdb->get_var( "SELECT COUNT(DISTINCT mu.user_id) " . $sqlQuery ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Same escaped query parts as the signups query below.
+
+	$sqlQuery = "SELECT $date_function(mu.startdate) as date, COUNT(DISTINCT mu.user_id) as signups
+	" . $sqlQuery . ' GROUP BY date ORDER BY date ';
 
 	$dates = $wpdb->get_results( $sqlQuery ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Dates are built from intval() values and esc_sql(), $l is a list of intval() level IDs, discount code is intval(), and $date_function is hard-coded.
 
@@ -258,8 +261,7 @@ function pmpro_report_memberships_page() {
 	$dates = ( ! empty( $cols ) ) ? $cols : $dates;
 
 	// Signups vs. all
-	$sqlQuery = "SELECT $date_function(mu1.modified) as date, COUNT(DISTINCT mu1.user_id) as cancellations
-	FROM $wpdb->pmpro_memberships_users mu1 ";
+	$sqlQuery = "FROM $wpdb->pmpro_memberships_users mu1 ";
 
 	// restrict by discount code
 	if ( ! empty( $discount_code ) ) {
@@ -287,7 +289,12 @@ function pmpro_report_memberships_page() {
 		$sqlQuery .= "AND dc.code_id = '" . esc_sql( $discount_code ) . "' ";
 	}
 
-	$sqlQuery .= ' GROUP BY date ORDER BY date ';
+	// Total cancellations for the whole period, counting each user once (matches the Membership Stats widget).
+	// Sites that customize the query below get the sum of the rows instead (see after the filter).
+	$cancellations_total = has_filter( 'pmpro_reports_signups_sql' ) ? null : (int) $wpdb->get_var( "SELECT COUNT(DISTINCT mu1.user_id) " . $sqlQuery ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Same escaped query parts as the cancellations query below.
+
+	$sqlQuery = "SELECT $date_function(mu1.enddate) as date, COUNT(DISTINCT mu1.user_id) as cancellations
+	" . $sqlQuery . ' GROUP BY date ORDER BY date ';
 
 	/**
 	 * Filter query to get cancellation numbers in signups vs cancellations detailed report.
@@ -310,6 +317,12 @@ function pmpro_report_memberships_page() {
 		} else {
 			$date->cancellations = 0;
 		}
+	}
+	unset( $date );
+
+	// The total query above can't safely run through pmpro_reports_signups_sql, so match the filtered rows instead.
+	if ( null === $cancellations_total ) {
+		$cancellations_total = array_sum( wp_list_pluck( $dates, 'cancellations' ) );
 	}
 
 	// Build CSV export link.
@@ -557,11 +570,12 @@ function pmpro_report_memberships_page() {
 			<tfoot>
 				<tr>
 					<th scope="row"><?php esc_html_e( 'Total', 'paid-memberships-pro' ); ?></th>
-					<th><?php echo esc_html( array_sum( wp_list_pluck( $dates, 'signups' ) ) ); ?></th>
-					<th><?php echo esc_html( array_sum( wp_list_pluck( $dates, 'cancellations' ) ) ); ?></th>
+					<th><?php echo esc_html( number_format_i18n( $signups_total ) ); ?></th>
+					<th><?php echo esc_html( number_format_i18n( $cancellations_total ) ); ?></th>
 				</tr>
 			</tfoot>
 		</table>
+		<p class="description"><?php esc_html_e( 'Totals count each member once, so they may be less than the sum of the rows.', 'paid-memberships-pro' ); ?></p>
 	</div>
 	<?php
 }
