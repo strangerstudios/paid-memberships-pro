@@ -568,7 +568,7 @@ function pmpro_report_memberships_page() {
 				</tr>
 			</tfoot>
 		</table>
-		<p class="description"><?php esc_html_e( 'Totals count each member once for the whole period, so they can be lower than the sum of the rows above when a member signed up or cancelled in more than one period.', 'paid-memberships-pro' ); ?></p>
+		<p class="description"><?php esc_html_e( 'Totals count each member once, so they may be less than the sum of the rows.', 'paid-memberships-pro' ); ?></p>
 	</div>
 	<?php
 }
