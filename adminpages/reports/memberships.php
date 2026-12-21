@@ -258,7 +258,7 @@ function pmpro_report_memberships_page() {
 	$dates = ( ! empty( $cols ) ) ? $cols : $dates;
 
 	// Signups vs. all
-	$sqlQuery = "SELECT $date_function(mu1.modified) as date, COUNT(DISTINCT mu1.user_id) as cancellations
+	$sqlQuery = "SELECT $date_function(mu1.enddate) as date, COUNT(DISTINCT mu1.user_id) as cancellations
 	FROM $wpdb->pmpro_memberships_users mu1 ";
 
 	// restrict by discount code
