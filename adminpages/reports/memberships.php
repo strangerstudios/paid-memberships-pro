@@ -290,7 +290,8 @@ function pmpro_report_memberships_page() {
 	}
 
 	// Total cancellations for the whole period, counting each user once (matches the Membership Stats widget).
-	$cancellations_total = (int) $wpdb->get_var( "SELECT COUNT(DISTINCT mu1.user_id) " . $sqlQuery ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Same escaped query parts as the cancellations query below.
+	// Sites that customize the query below get the sum of the rows instead (see after the filter).
+	$cancellations_total = has_filter( 'pmpro_reports_signups_sql' ) ? null : (int) $wpdb->get_var( "SELECT COUNT(DISTINCT mu1.user_id) " . $sqlQuery ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Same escaped query parts as the cancellations query below.
 
 	$sqlQuery = "SELECT $date_function(mu1.enddate) as date, COUNT(DISTINCT mu1.user_id) as cancellations
 	" . $sqlQuery . ' GROUP BY date ORDER BY date ';
@@ -316,6 +317,12 @@ function pmpro_report_memberships_page() {
 		} else {
 			$date->cancellations = 0;
 		}
+	}
+	unset( $date );
+
+	// The total query above can't safely run through pmpro_reports_signups_sql, so match the filtered rows instead.
+	if ( null === $cancellations_total ) {
+		$cancellations_total = array_sum( wp_list_pluck( $dates, 'cancellations' ) );
 	}
 
 	// Build CSV export link.
