@@ -124,7 +124,7 @@ if ( is_a( $pmpro_billing_subscription, 'PMPro_Subscription' ) ) {
 				}
 			}
 			if ( ! $skip_nonce_check ) {
-				$pmpro_msg = __( 'Nonce security check failed.', 'paid-memberships-pro' );
+				$pmpro_msg = __( 'Your session has expired. Please try again.', 'paid-memberships-pro' );
 				$pmpro_msgt = 'pmpro_error';
 				$submit = false;
 			}
