@@ -79,7 +79,18 @@
 		//look the file up in the db				
 		$sqlQuery = "SELECT post_parent FROM $wpdb->posts WHERE ID = (SELECT post_id FROM $wpdb->postmeta WHERE meta_key = '_wp_attached_file' AND meta_value = '" . esc_sql($filename_small) . "' LIMIT 1) LIMIT 1";		
 		$file_post_parent = $wpdb->get_var($sqlQuery); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $filename_small is escaped with esc_sql() inside quotes in $sqlQuery. Direct attachment lookup by file path; there is no cached WordPress API for this reverse lookup.
-		
+
+		// WordPress stores a "-scaled" or "-rotated" copy of large or rotated images as the attached file and keeps the original upload next to it.
+		// If this file isn't an attachment, check whether it is the original of one so that it is protected the same way.
+		if ( null === $file_post_parent && preg_match( '/^(.+)(\.[^.\/]+)$/', $filename_small, $file_name_parts ) ) {
+			foreach ( array( '-scaled', '-rotated' ) as $suffix ) {
+				$file_post_parent = $wpdb->get_var( $wpdb->prepare( "SELECT post_parent FROM $wpdb->posts WHERE ID = (SELECT post_id FROM $wpdb->postmeta WHERE meta_key = '_wp_attached_file' AND meta_value = %s LIMIT 1) LIMIT 1", $file_name_parts[1] . $suffix . $file_name_parts[2] ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Same reverse lookup as above.
+				if ( null !== $file_post_parent ) {
+					break;
+				}
+			}
+		}
+
 		//has access?
 		if($file_post_parent)
 		{
