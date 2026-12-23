@@ -357,6 +357,12 @@
 			return false;
 		}
 
+		// 2Checkout signs demo sales with a sale number of 1, so that sale number can't complete a live order either.
+		if ( '1' === (string) $order_number && ! in_array( $morder->gateway_environment, array( 'sandbox', 'beta-sandbox' ), true ) ) {
+			inslog( 'ERROR: A demo sale can not complete a live order.' );
+			return false;
+		}
+
 		// The sale must be in the site's currency.
 		if ( ! pmpro_twocheckoutCurrencyMatchesSite( pmpro_getParam( 'currency_code', 'REQUEST' ) ) ) {
 			inslog( 'ERROR: The currency of the sale (' . pmpro_getParam( 'currency_code', 'REQUEST' ) . ') is not the currency of this site.' );
