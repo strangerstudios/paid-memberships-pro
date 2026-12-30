@@ -23,4 +23,5 @@ This file applies to any AI agent (Claude Code, Codex, Copilot, Cursor and other
 - **Sign review comments you write** from a person's account with `~ 🤖 Agent name (model)`.
 - **When the rules bot comments,** fix every item it lists by editing the description or pushing a commit. Don't argue with it in comments.
 - **New code** follows the WordPress Coding Standards, has phpDoc, and uses tabs.
+- **Testing:** never use PHP native `assert()` (CLI and production hosts often run `zend.assertions = -1`, turning it into a silent no-op; `assert_options()` is deprecated in PHP 8.3). Run `node --test .github/scripts/pr-rules.test.js` when editing PR tooling. Follow the keep bar, no real sleeps/polling, no orphaned child processes, and no live network/env leaks from [`handbook-ai`](https://github.com/strangerstudios/handbook-ai/blob/dev/docs/writing-code-with-claude-code.md#9-write-fast-high-signal-tests) and [`handbook-development`](https://github.com/strangerstudios/handbook-development/blob/master/code/coding-standards/testing-standards.md).
 - **Security issues** are never filed or fixed in public; they're emailed to info@paidmembershipspro.com.
