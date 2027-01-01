@@ -4,17 +4,17 @@ Paid Memberships Pro takes the security of our plugin, Add Ons, and website seri
 
 ## Reporting a Vulnerability
 
-**Do not report security vulnerabilities through public GitHub issues.**
+**Do not post the details of a vulnerability publicly, including in a GitHub issue.**
 
-If you believe you have found a vulnerability in Paid Memberships Pro, any of our Add Ons, or our website, please disclose it privately:
+If you find a vulnerability in Paid Memberships Pro, one of our Add Ons, or our website, please report it to us privately:
 
-1. Prefer our contact form and clearly note that you are reporting a security vulnerability:  
-   https://www.paidmembershipspro.com/contact/
-2. Or email **info@paidmembershipspro.com** with **Security Vulnerability** in the subject line.
+1. Go through the [Before You Send a Report](https://www.paidmembershipspro.com/documentation/advanced/security/#before-you-report) checks. Many of the reports we receive describe something we've already reviewed or fixed.
+2. Send your report using the form on our [Security page](https://www.paidmembershipspro.com/documentation/advanced/security/#report-vulnerability). You need a PMPro account to see our known issues and send a report. A free account works.
+3. If you can't use the form, email **info@paidmembershipspro.com** with **Security Vulnerability** in the subject line.
 
-Please include as much detail as possible so we can reproduce and fix the issue quickly (affected versions, steps to reproduce, impact, and any proof-of-concept if available).
+Send one report for each issue, and see [What to Include](https://www.paidmembershipspro.com/documentation/advanced/security/#what-to-include) for the details we need. If we confirm a vulnerability, please keep the details private until we release the fix.
 
-We appreciate responsible disclosure. We do not run an official bug bounty program, but we have paid rewards for security disclosures in the past and may do so at our discretion based on severity.
+We review each report by hand. We do not have an official bug bounty program. We may pay a reward for the first report of a vulnerability that we confirm in a current version of Paid Memberships Pro or an active Add On. We decide whether to pay a reward, and how much, based on the severity of the issue. See [What Isn't Eligible for a Reward](https://www.paidmembershipspro.com/documentation/advanced/security/#not-eligible).
 
 ## Policy and security.txt
 

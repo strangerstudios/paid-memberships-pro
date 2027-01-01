@@ -30,7 +30,7 @@ If none applies, comment on the issue and ask first. Paid Memberships Pro team m
 
 ## Report the issue first
 
-* __Do not report potential security vulnerabilities here. Email them privately to [info@paidmembershipspro.com](mailto:info@paidmembershipspro.com) with the words "Security Vulnerability" in the subject.__
+* __Do not report potential security vulnerabilities here or post the details publicly, including in a GitHub issue. Report them privately using the form on our [Security page](https://www.paidmembershipspro.com/documentation/advanced/security/#report-vulnerability).__ You need a free PMPro account to send a report. If you can't use the form, email [info@paidmembershipspro.com](mailto:info@paidmembershipspro.com) with the words "Security Vulnerability" in the subject.
 * Every pull request needs an issue. Search the [Issue Tracker](https://github.com/strangerstudios/paid-memberships-pro/issues) first, and [open one](https://github.com/strangerstudios/paid-memberships-pro/issues/new/choose) if none exists.
   * Clearly describe the issue including steps to reproduce the bug.
   * Fill in the earliest version that you know has the issue and the version of WordPress you're using.
