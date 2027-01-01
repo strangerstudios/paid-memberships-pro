@@ -23,4 +23,4 @@ This file applies to any AI agent (Claude Code, Codex, Copilot, Cursor and other
 - **Sign review comments you write** from a person's account with `~ 🤖 Agent name (model)`.
 - **When the rules bot comments,** fix every item it lists by editing the description or pushing a commit. Don't argue with it in comments.
 - **New code** follows the WordPress Coding Standards, has phpDoc, and uses tabs.
-- **Security issues** are never filed or fixed in public; they're emailed to info@paidmembershipspro.com.
+- **Security issues** are never filed or fixed in public; they're reported privately using the form on the [Security page](https://www.paidmembershipspro.com/documentation/advanced/security/#report-vulnerability), with info@paidmembershipspro.com as the fallback.
