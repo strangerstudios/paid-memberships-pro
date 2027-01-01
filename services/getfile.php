@@ -35,11 +35,6 @@
 	$uri_parts = explode( '?', $uri );
 	$uri       = $uri_parts[0];
 
-	// Take the / off of the 
-	if ( '/' === $uri[0] ) {
-		$uri = substr( $uri, 1, strlen( $uri ) - 1 );
-	}
-	
 	// decode the file in case it's encoded.
 	$uri = urldecode( $uri );
 	
@@ -49,6 +44,9 @@
 		This will prevent traversal attacks and loading hidden files.
 	*/
 	$uri = preg_replace("/[\.\/\\\\]{2,}/", "", $uri);
+
+	// Remove any leading slashes so that the path matches how WordPress stores the file.
+	$uri = ltrim( $uri, '/\\' );
 	
 	//if WP is installed in a subdirectory, that directory(s) will be in both the PATH and URI
 	$home_url_parts = explode("/", str_replace("//", "", home_url()));	
