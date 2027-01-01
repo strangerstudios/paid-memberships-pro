@@ -4460,7 +4460,7 @@ tr.pmpro_alert {
 	color: #2c3338;
 }
 
-@media only screen and (min-width: 1500px) and (max-width:1800px) {
+@media only screen and (min-width: 1500px) {
     #wpbody-content .pmpro_admin-pmpro-reports #dashboard-widgets .postbox-container {
         width: 50%
     }
