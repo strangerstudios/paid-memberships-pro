@@ -321,23 +321,8 @@ location ~ ^/wp-content/uploads/pmpro-[^/]+/ {
 					'label'   => __( 'Cloudflare', 'paid-memberships-pro' ),
 					'type'    => 'html',
 					'content' => function() use ( $allowed_pmpro_spam_protection_strings_html ) {
-						// Assume Cloudflare DNS Firewall is not active.
-						$cloudflare_active = 'inactive';
-
-						// Check if the site is using the Cloudflase DNS Firewall.
-						$response = wp_remote_get( home_url() );
-						if ( ! is_wp_error( $response ) ) {
-							$headers = wp_remote_retrieve_headers($response);
-
-							// Check for common Cloudflare headers.
-							$cloudflare_headers = array( 'cf-ray', 'cf-connecting-ip', 'cf-cache-status' );
-							foreach ( $cloudflare_headers as $header ) {
-								if ( isset( $headers[$header] ) ) {
-									$cloudflare_active = 'active';
-									break;
-								}
-							}
-						}
+						// Cloudflare adds CF-Ray to each request it proxies. A loopback request can skip Cloudflare.
+						$cloudflare_active = ! empty( $_SERVER['HTTP_CF_RAY'] ) ? 'active' : 'inactive';
 						?>
 						<div class="pmpro_tag pmpro_tag-has_icon pmpro_tag-<?php echo esc_attr( $cloudflare_active ); ?>"><?php echo $cloudflare_active === 'active' ? esc_html__( 'Active', 'paid-memberships-pro' ) : esc_html__( 'Not Detected', 'paid-memberships-pro' ); ?></div>
 						<?php
