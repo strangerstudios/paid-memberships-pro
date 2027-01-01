@@ -909,7 +909,7 @@ function pmpro_deprecated_gateway_process_subscription( $subscription_id, $gatew
 	$handoff_note = '';
 	if ( empty( $placeholder ) && $handoff_timestamp < time() + 3 * DAY_IN_SECONDS ) {
 		$handoff_timestamp = time() + 3 * DAY_IN_SECONDS;
-		$handoff_note      = ( $expire_this_subscription ? ' The missed payment date is in the past' : ' The next payment date was less than three days away' ) . ', so the handoff was moved to ' . gmdate( 'Y-m-d', $handoff_timestamp ) . ' to give the member time to act.';
+		$handoff_note      = ( $expire_this_subscription ? ' The missed payment date is in the past' : ' The next payment date was less than three days away' ) . ', so the handoff was moved to ' . get_date_from_gmt( gmdate( 'Y-m-d H:i:s', $handoff_timestamp ), 'Y-m-d' ) . ' to give the member time to act.';
 	}
 
 	$use_stripe = ( 'stripe' === $strategy && ! $expire_this_subscription ) || ! empty( $placeholder );
@@ -1061,7 +1061,7 @@ function pmpro_deprecated_gateway_process_subscription( $subscription_id, $gatew
 			}
 		}
 	} elseif ( ! $dry_run ) {
-		pmpro_set_expiration_date( $subscription->get_user_id(), $subscription->get_membership_level_id(), $handoff_timestamp );
+		pmpro_set_expiration_date( $subscription->get_user_id(), $subscription->get_membership_level_id(), get_date_from_gmt( gmdate( 'Y-m-d H:i:s', $handoff_timestamp ) ) );
 	}
 	if ( ! $dry_run && ! empty( $handoff_timestamp ) ) {
 		update_pmpro_subscription_meta( $subscription_id, 'deprecated_gateway_handoff_date', gmdate( 'Y-m-d H:i:s', $handoff_timestamp ) );
@@ -1101,7 +1101,7 @@ function pmpro_deprecated_gateway_process_subscription( $subscription_id, $gatew
 	}
 
 	// Shared CSV fields for the final outcomes below.
-	$handoff_date = empty( $handoff_timestamp ) ? '' : gmdate( 'Y-m-d', $handoff_timestamp );
+	$handoff_date = empty( $handoff_timestamp ) ? '' : get_date_from_gmt( gmdate( 'Y-m-d H:i:s', $handoff_timestamp ), 'Y-m-d' );
 
 	// Surface the billing terms copied to Stripe in the log so admins can sanity check them.
 	// pmpro_formatPrice() entity-encodes the currency symbol for HTML; decode it for the plain-text log and CSV.
@@ -1127,9 +1127,9 @@ function pmpro_deprecated_gateway_process_subscription( $subscription_id, $gatew
 	if ( $dry_run ) {
 		$outcome = ( $email_needs_review || '' !== $manual_cancel_note_dry ) ? 'needs_review' : 'complete';
 		if ( $use_stripe ) {
-			return pmpro_deprecated_gateway_subscription_result( $outcome, 'would migrate ' . $subscription_description . ' to a new Stripe placeholder subscription' . $billing_terms . ' (no payment method, trial ending ' . gmdate( 'Y-m-d', $handoff_timestamp ) . ( empty( $remaining_payments ) ? '' : ', remaining billing limit of ' . $remaining_payments ) . ') and cancel the old gateway subscription.' . $handoff_note . $manual_cancel_note_dry . $email_note, 'migrated_to_stripe', array( 'handoff_date' => $handoff_date, 'email_sent' => $email_sent_status ) );
+			return pmpro_deprecated_gateway_subscription_result( $outcome, 'would migrate ' . $subscription_description . ' to a new Stripe placeholder subscription' . $billing_terms . ' (no payment method, trial ending ' . get_date_from_gmt( gmdate( 'Y-m-d H:i:s', $handoff_timestamp ), 'Y-m-d' ) . ( empty( $remaining_payments ) ? '' : ', remaining billing limit of ' . $remaining_payments ) . ') and cancel the old gateway subscription.' . $handoff_note . $manual_cancel_note_dry . $email_note, 'migrated_to_stripe', array( 'handoff_date' => $handoff_date, 'email_sent' => $email_sent_status ) );
 		}
-		return pmpro_deprecated_gateway_subscription_result( $outcome, ( $expire_this_subscription ? 'missed payment: would set' : 'would set' ) . ' the membership expiration date for ' . $subscription_description . ' to ' . gmdate( 'Y-m-d', $handoff_timestamp ) . ' and cancel the old gateway subscription.' . $handoff_note . $manual_cancel_note_dry . $email_note, 'membership_expired', array( 'handoff_date' => $handoff_date, 'email_sent' => $email_sent_status ) );
+		return pmpro_deprecated_gateway_subscription_result( $outcome, ( $expire_this_subscription ? 'missed payment: would set' : 'would set' ) . ' the membership expiration date for ' . $subscription_description . ' to ' . get_date_from_gmt( gmdate( 'Y-m-d H:i:s', $handoff_timestamp ), 'Y-m-d' ) . ' and cancel the old gateway subscription.' . $handoff_note . $manual_cancel_note_dry . $email_note, 'membership_expired', array( 'handoff_date' => $handoff_date, 'email_sent' => $email_sent_status ) );
 	}
 
 	$cancelled = pmpro_deprecated_gateway_cancel_old_subscription( $subscription, $gateway );
