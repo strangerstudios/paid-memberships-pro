@@ -357,7 +357,7 @@ if ( $submit && $pmpro_msgt != "pmpro_error" ) {
 		}
 		if ( ! $skip_nonce_check ) {
 			// Nonce is not valid. Show an error.
-			pmpro_setMessage( __( "Nonce security check failed.", 'paid-memberships-pro' ), 'pmpro_error' );
+			pmpro_setMessage( __( 'Your session has expired. Please try again.', 'paid-memberships-pro' ), 'pmpro_error' );
 		}
 	}
 

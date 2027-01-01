@@ -60,7 +60,7 @@
 	if ( ! empty( $_REQUEST['confirm'] ) ) {
 		// Check the nonce.
 		if ( ! isset( $_REQUEST['pmpro_cancel-nonce'] ) || ! wp_verify_nonce( sanitize_key( wp_unslash( $_REQUEST['pmpro_cancel-nonce'] ) ), 'pmpro_cancel-nonce' ) ) {
-			wp_die( esc_html__( 'Error: Invalid nonce.', 'paid-memberships-pro' ) );
+			wp_die( esc_html__( 'Your session has expired. Please return to the cancel page and try again.', 'paid-memberships-pro' ) );
 		}
 
 		/**
