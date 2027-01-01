@@ -4939,6 +4939,33 @@ function pmpro_format_date_iso8601( $date ) {
 }
 
 /**
+ * Format a user's registration date for display.
+ *
+ * Imports and direct inserts can leave user_registered as an empty or
+ * zero date, which PHP renders as "November 30, -0001".
+ *
+ * @since TBD
+ *
+ * @param WP_User|object|string $user   A user object or a GMT user_registered value.
+ * @param string|null           $format Date format. Defaults to the site date format.
+ * @return string The local registration date, or "N/A" if the stored date is invalid.
+ */
+function pmpro_format_user_registered_date( $user, $format = null ) {
+	$user_registered = is_object( $user ) ? $user->user_registered : $user;
+	if ( empty( $format ) ) {
+		$format = get_option( 'date_format' );
+	}
+
+	// Zero dates and dates before the Unix epoch are not real registration dates.
+	$timestamp = empty( $user_registered ) ? false : strtotime( $user_registered . ' UTC' );
+	if ( empty( $timestamp ) || $timestamp < 0 ) {
+		return __( 'N/A', 'paid-memberships-pro' );
+	}
+
+	return date_i18n( $format, strtotime( get_date_from_gmt( $user_registered ) ) );
+}
+
+/**
  * Determines the user's actual IP address
  *
  * $_SERVER['REMOTE_ADDR'] cannot be used in all cases, such as when the user

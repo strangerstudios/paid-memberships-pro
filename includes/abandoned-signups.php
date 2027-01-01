@@ -320,7 +320,7 @@ function pmpro_add_users_table_user_registered_column_output( $output, $column_n
 	$user = get_userdata( $user_id );
 
 	// Get the registered date.
-	$registered_date = date_i18n( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), strtotime( $user->user_registered ) );
+	$registered_date = pmpro_format_user_registered_date( $user, get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) );
 
 	// Update the output for the registered column.
 	$output = $registered_date;

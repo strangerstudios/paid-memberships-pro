@@ -1528,7 +1528,7 @@ class PMPro_Exports {
 			$csvoutput[]   = $this->csv_enclose( empty( $subscriptions ) ? '' : date_i18n( $dateformat, $subscriptions[0]->get_next_payment_date() ) );
 
 			// Dates
-			$csvoutput[] = $this->csv_enclose( date_i18n( $dateformat, $theuser->joindate ) );
+			$csvoutput[] = $this->csv_enclose( $theuser->joindate > 0 ? date_i18n( $dateformat, $theuser->joindate ) : __( 'N/A', 'paid-memberships-pro' ) );
 			$csvoutput[] = $this->csv_enclose( $theuser->startdate ? date_i18n( $dateformat, $theuser->startdate ) : __( 'N/A', 'paid-memberships-pro' ) );
 			$csvoutput[] = $this->csv_enclose( $theuser->enddate ? date_i18n( $dateformat, $theuser->enddate ) : __( 'N/A', 'paid-memberships-pro' ) );
 
