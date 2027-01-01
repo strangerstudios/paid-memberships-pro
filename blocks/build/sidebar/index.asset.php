@@ -1,1 +1,8 @@
-<?php return array('dependencies' => array('wp-api-fetch', 'wp-data', 'wp-element'), 'version' => '7d4406cc74ae94141b8f');
+<?php return array(
+	'dependencies' => array(
+		'react-jsx-runtime',
+		'wp-api-fetch',
+		'wp-data'
+	),
+	'version' => '49579ad8e282069045bd'
+);
