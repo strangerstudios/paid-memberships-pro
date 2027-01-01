@@ -21,6 +21,9 @@ if ( ! empty( $_REQUEST['pmpro-verify-submit'] ) && ( empty( $_REQUEST['pmpro-ke
 	
 	// Update key.
 	update_option( 'pmpro_license_key', $key, 'no' );
+
+	// A key entered by hand is no longer the connected account's key.
+	delete_option( 'pmpro_license_connected' );
 }
 
 // Get values from options if not updating.
@@ -69,6 +72,15 @@ if ( defined( 'PMPRO_DIR' ) ) {
 				<p class="pmpro_message pmpro_success"><?php echo wp_kses( sprintf( __('<strong>Thank you!</strong> A valid <strong>%s</strong> license key has been used to activate your support license on this site.', 'paid-memberships-pro' ), ucwords( $pmpro_license_check['license'] ) ), $allowed_pmpro_license_strings_html );?></p>
 			<?php } ?>
 
+			<?php if ( pmpro_license_is_connected() ) { ?>
+				<p>
+					<?php esc_html_e( 'Connected to your PMPro account.', 'paid-memberships-pro' ); ?>
+					<a href="<?php echo esc_url( pmpro_license_disconnect_url() ); ?>"><?php esc_html_e( 'Disconnect', 'paid-memberships-pro' ); ?></a>
+				</p>
+			<?php } else { ?>
+			<?php if ( ! pmpro_license_isValid() ) { ?>
+				<p><a class="button button-primary" href="<?php echo esc_url( pmpro_license_connect_url() ); ?>"><?php esc_html_e( 'Connect Your PMPro Account', 'paid-memberships-pro' ); ?></a></p>
+			<?php } ?>
 			<form action="" method="post">
 				<label for="pmpro-license-key"><?php esc_html_e( 'License Key', 'paid-memberships-pro' ); ?></label>
 				<div id="pmpro-settings-key-box">
@@ -77,6 +89,7 @@ if ( defined( 'PMPRO_DIR' ) ) {
 					<?php submit_button( esc_html__( 'Validate Key', 'paid-memberships-pro' ), 'primary', 'pmpro-verify-submit', false ); ?>
 				</div>
 			</form>
+			<?php } ?>
 
 			<p>
 				<?php if ( ! pmpro_license_isValid() ) { ?>

@@ -48,6 +48,7 @@ require_once( PMPRO_DIR . '/includes/crons.php' ); 							// load cron functions
 
 if ( ! defined( 'PMPRO_LICENSE_SERVER' ) ) {
 	require_once( PMPRO_DIR . '/includes/license.php' );            			// defines location of addons data and licenses
+	require_once( PMPRO_DIR . '/includes/license-connect.php' );    			// connect a PMPro account to get a license key
 }
 
 require_once( PMPRO_DIR . '/classes/class.memberorder.php' );       			// class to process and save orders
