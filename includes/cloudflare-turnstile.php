@@ -79,9 +79,10 @@ function pmpro_cloudflare_turnstile_validation( $okay ) {
 		return $okay;
 	}
 
-	// Let Stripe's resubmission after card authentication through. Stripe.js submits it before the customer can solve the new widget, and it can only confirm the same payment.
-	$payment_intent_id = pmpro_get_session_var( 'pmpro_cloudflare_turnstile_payment_intent_id' );
-	if ( ! empty( $payment_intent_id ) && ! empty( $_REQUEST['payment_intent_id'] ) && hash_equals( $payment_intent_id, sanitize_text_field( wp_unslash( $_REQUEST['payment_intent_id'] ) ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only compared to the payment intent ID saved in this user's session; runs after the checkout/billing nonce check.
+	// Let Stripe's resubmission after card authentication through. Stripe.js submits it before the customer can solve the new widget, and it can only confirm the same payment or card.
+	$payment_intent_id = (string) pmpro_get_session_var( 'pmpro_cloudflare_turnstile_payment_intent_id' ); // A SetupIntent ID (seti_) when nothing was being charged.
+	$submitted_id      = pmpro_getParam( 0 === strpos( $payment_intent_id, 'seti_' ) ? 'setup_intent_id' : 'payment_intent_id' );
+	if ( ! empty( $payment_intent_id ) && ! empty( $submitted_id ) && hash_equals( $payment_intent_id, $submitted_id ) ) {
 		pmpro_unset_session_var( 'pmpro_cloudflare_turnstile_payment_intent_id' );
 		return $okay;
 	}
@@ -346,10 +347,10 @@ add_action( 'lostpassword_post', 'pmpro_cloudflare_turnstile_lostpassword_check'
 function pmpro_failed_payment_reset_cloudflare_turnstile( $order ) {
 	pmpro_unset_session_var( 'pmpro_cloudflare_turnstile_validated' );
 
-	// Stripe fails on purpose when the card needs authentication, then resubmits the form with the PaymentIntent ID after the customer authenticates. Remember that PaymentIntent so only that resubmission skips the check.
-	$payment_intent = $order->stripe_payment_intent;
-	if ( ! empty( $payment_intent ) && 'requires_action' === $payment_intent->status ) {
-		pmpro_set_session_var( 'pmpro_cloudflare_turnstile_payment_intent_id', $payment_intent->id );
+	// Stripe fails on purpose when the card needs authentication, then resubmits the form with the PaymentIntent or SetupIntent ID after the customer authenticates. Remember that intent so only that resubmission skips the check.
+	$intent = empty( $order->stripe_payment_intent ) ? $order->stripe_setup_intent : $order->stripe_payment_intent;
+	if ( ! empty( $intent ) && 'requires_action' === $intent->status ) {
+		pmpro_set_session_var( 'pmpro_cloudflare_turnstile_payment_intent_id', $intent->id );
 	}
 }
 add_action( 'pmpro_checkout_processing_failed', 'pmpro_failed_payment_reset_cloudflare_turnstile' );

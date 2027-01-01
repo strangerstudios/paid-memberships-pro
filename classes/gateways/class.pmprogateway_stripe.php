@@ -156,7 +156,7 @@ class PMProGateway_stripe extends PMProGateway {
 					'pmpro_checkout_after_preheader'
 				) );
 
-				add_action( 'pmpro_billing_preheader', array( 'PMProGateway_stripe', 'pmpro_checkout_after_preheader' ) );
+				add_action( 'pmpro_billing_after_preheader', array( 'PMProGateway_stripe', 'pmpro_checkout_after_preheader' ) ); // After the update is processed, since the card may need authentication.
 				add_filter( 'pmpro_checkout_order', array( 'PMProGateway_stripe', 'pmpro_checkout_order' ) );
 				add_filter( 'pmpro_billing_order', array( 'PMProGateway_stripe', 'pmpro_checkout_order' ) );
 				add_filter( 'pmpro_include_payment_information_fields', array(
@@ -2915,20 +2915,8 @@ class PMProGateway_stripe extends PMProGateway {
 			} else {
 				// If we haven't charged a payment, the payment method will not be attached to the customer.
 				// Attach it now.
-				try {
-					$payment_method->attach(
-						array(
-							'customer' => $customer->id,
-						)
-					);
-				} catch ( \Stripe\Error $e ) {
-					$order->error = $e->getMessage();
-					return false;
-				} catch ( \Throwable $e ) {
-					$order->error = $e->getMessage();
-					return false;
-				} catch ( \Exception $e ) {
-					$order->error = $e->getMessage();
+				if ( ! $this->set_up_payment_method_for_customer( $payment_method, $customer, $order ) ) {
+					// The card needs authentication or could not be saved. $order has an error message.
 					return false;
 				}
 			}
@@ -3168,20 +3156,8 @@ class PMProGateway_stripe extends PMProGateway {
 		}
 
 		// Attach the customer to the payment method.
-		try {
-			$payment_method->attach(
-				array(
-					'customer' => $customer->id,
-				)
-			);
-		} catch ( \Stripe\Error $e ) {
-			$order->error = $e->getMessage();
-			return false;
-		} catch ( \Throwable $e ) {
-			$order->error = $e->getMessage();
-			return false;
-		} catch ( \Exception $e ) {
-			$order->error = $e->getMessage();
+		if ( ! $this->set_up_payment_method_for_customer( $payment_method, $customer, $order ) ) {
+			// The card needs authentication or could not be saved. $order has an error message.
 			return false;
 		}
 
@@ -5107,12 +5083,81 @@ class PMProGateway_stripe extends PMProGateway {
 	}
 
 	/**
+	 * Attach a payment method to a customer when nothing is being charged.
+	 *
+	 * This uses a SetupIntent instead of attaching the payment method directly so that the customer's bank
+	 * can ask for authentication. When it does, this fails on purpose with the SetupIntent on the order. The
+	 * customer authenticates in pmpro-stripe.js, which then submits the form again with the SetupIntent ID.
+	 *
+	 * @since TBD
+	 *
+	 * @param Stripe_PaymentMethod $payment_method The payment method to attach.
+	 * @param Stripe_Customer      $customer       The customer to attach the payment method to.
+	 * @param MemberOrder          $order          The order being processed. Gets an error message on failure.
+	 * @return bool True if the payment method can be used for future payments.
+	 */
+	private function set_up_payment_method_for_customer( $payment_method, $customer, &$order ) {
+		try {
+			if ( ! empty( $order->setup_intent_id ) ) {
+				// The customer just authenticated. The browser sent this ID, so check the SetupIntent below.
+				$setup_intent = Stripe_SetupIntent::retrieve(
+					array(
+						'id'     => $order->setup_intent_id,
+						'expand' => array( 'payment_method' ),
+					)
+				);
+			} else {
+				$setup_intent = Stripe_SetupIntent::create(
+					array(
+						'customer'             => $customer->id,
+						'payment_method'       => $payment_method->id,
+						'payment_method_types' => array( 'card' ),
+						'usage'                => 'off_session',
+						'confirm'              => true,
+						'expand'               => array( 'payment_method' ),
+					)
+				);
+			}
+		} catch ( \Throwable $e ) {
+			$order->error = $e->getMessage();
+			return false;
+		}
+
+		// Make sure that this customer set up this payment method.
+		if ( $setup_intent->customer !== $customer->id || empty( $setup_intent->payment_method->id ) || $setup_intent->payment_method->id !== $payment_method->id ) {
+			$order->error = __( 'This card authentication does not match the submitted card. Please try again.', 'paid-memberships-pro' );
+			return false;
+		}
+
+		if ( 'requires_action' === $setup_intent->status ) {
+			$order->stripe_setup_intent = $setup_intent;
+			$order->errorcode           = true;
+			$order->error               = __( 'Customer authentication is required to finish setting up your subscription. Please complete the verification steps issued by your payment provider.', 'paid-memberships-pro' );
+			$order->error_type          = 'pmpro_alert';
+			return false;
+		}
+
+		if ( 'succeeded' !== $setup_intent->status ) {
+			$order->error = __( 'Your card could not be authenticated. Please try again or use another card.', 'paid-memberships-pro' );
+			return false;
+		}
+
+		return true;
+	}
+
+	/**
 	 * @since 2.7 Deprecated for public use.
 	 * @since 3.0 Updated to private non-static.
 	 */
 	private function process_charges( &$order ) {
 		if ( 0 == floatval( $order->subtotal ) ) {
 			return true;
+		}
+
+		// A SetupIntent is only used when nothing is due. It may have skipped the captcha, so don't charge a card with it.
+		if ( ! empty( $order->setup_intent_id ) ) {
+			$order->error = __( 'This payment does not match the amount due for this checkout.', 'paid-memberships-pro' );
+			return false;
 		}
 
 		$payment_intent = $this->get_payment_intent( $order );
