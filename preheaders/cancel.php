@@ -86,7 +86,7 @@
 				if ( ! empty( $subscriptions ) ) {
 					foreach ( $subscriptions as $sub ) {
 						$sub_next_payment_date = $sub->get_next_payment_date();
-						if ( ! empty( $sub_next_payment_date ) && $sub_next_payment_date > current_time( 'timestamp' ) && ( empty( $next_payment_date ) || $sub_next_payment_date > $next_payment_date ) && empty( $sub->get_orders( array( 'status' => 'pending', 'limit' => 1 ) ) ) ) {
+						if ( ! empty( $sub_next_payment_date ) && $sub_next_payment_date > time() && ( empty( $next_payment_date ) || $sub_next_payment_date > $next_payment_date ) && empty( $sub->get_orders( array( 'status' => 'pending', 'limit' => 1 ) ) ) ) {
 							$next_payment_date = $sub_next_payment_date;
 						}
 					}
@@ -96,7 +96,7 @@
 				// Also add a filter in case a site wants to disable "cancel on next payment date" and cancel immediately.
 				if ( ! empty( $next_payment_date ) && apply_filters( 'pmpro_cancel_on_next_payment_date', true, $old_level_id, $current_user->ID ) ) {
 					// Set the enddate to the next payment date.
-					pmpro_set_expiration_date( $current_user->ID, $old_level_id, $next_payment_date );
+					pmpro_set_expiration_date( $current_user->ID, $old_level_id, get_date_from_gmt( gmdate( 'Y-m-d H:i:s', $next_payment_date ) ) );
 
 					// Cancel the subscriptions.
 					foreach ( $subscriptions as $sub ) {

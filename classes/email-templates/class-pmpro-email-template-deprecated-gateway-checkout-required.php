@@ -156,7 +156,7 @@ class PMPro_Email_Template_Deprecated_Gateway_Checkout_Required extends PMPro_Em
 			$level = pmpro_getLevel( $this->membership_level_id );
 		}
 
-		$expiration_date = date_i18n( get_option( 'date_format' ), $this->expiration_timestamp );
+		$expiration_date = wp_date( get_option( 'date_format' ), $this->expiration_timestamp );
 
 		return array(
 			'name' => $user->display_name,
