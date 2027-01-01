@@ -357,13 +357,35 @@
 			return false;
 		}
 
+		// 2Checkout signs demo sales with a sale number of 1, so that sale number can't complete a live order either.
+		if ( '1' === (string) $order_number && ! in_array( $morder->gateway_environment, array( 'sandbox', 'beta-sandbox' ), true ) ) {
+			inslog( 'ERROR: A demo sale can not complete a live order.' );
+			return false;
+		}
+
 		// The sale must be in the site's currency.
 		if ( ! pmpro_twocheckoutCurrencyMatchesSite( pmpro_getParam( 'currency_code', 'REQUEST' ) ) ) {
 			inslog( 'ERROR: The currency of the sale (' . pmpro_getParam( 'currency_code', 'REQUEST' ) . ') is not the currency of this site.' );
 			return false;
 		}
 
-		// The sale must cover the order total.
+		// The sale must be for this site's 2Checkout account.
+		if ( trim( (string) get_option( 'pmpro_twocheckout_accountnumber' ) ) !== pmpro_getParam( 'sid', 'REQUEST' ) ) {
+			inslog( 'ERROR: The 2Checkout account number of the sale (' . pmpro_getParam( 'sid', 'REQUEST' ) . ') is not the account number of this site.' );
+			return false;
+		}
+
+		// If the amount sent to 2Checkout for this order was saved, the total must be exactly that amount, written without leading zeros.
+		$first_payment = get_pmpro_membership_order_meta( $morder->id, 'twocheckout_first_payment', true );
+		if ( '' !== $first_payment ) {
+			if ( ! preg_match( '/^(0|[1-9][0-9]*)(\.[0-9]+)?$/', $total ) || pmpro_round_price( $total ) != pmpro_round_price( $first_payment ) ) {
+				inslog( 'ERROR: The total of the sale (' . $total . ') is not the amount sent to 2Checkout (' . $first_payment . ').' );
+				return false;
+			}
+			return true;
+		}
+
+		// Otherwise, the sale must cover the order total.
 		if ( pmpro_round_price( $total ) < pmpro_round_price( $morder->total ) ) {
 			inslog( 'ERROR: The total of the sale (' . $total . ') is less than the order total (' . $morder->total . ').' );
 			return false;

@@ -356,6 +356,23 @@
 
 			$ptpStr = apply_filters( 'pmpro_twocheckout_ptpstr', $ptpStr, $order );
 
+			// Save the amount that 2Checkout will charge for the first payment so that the return can be checked against it.
+			// If a filter changed the products that are sent, the return is checked against the order total instead.
+			parse_str( ltrim( $ptpStr, '?' ), $sent_args );
+			$is_product_arg = function( $key ) {
+				return 0 === strpos( $key, 'li_' );
+			};
+			$sent_products = array_filter( $sent_args, $is_product_arg, ARRAY_FILTER_USE_KEY );
+			$our_products  = array_map( 'strval', array_filter( $tco_args, $is_product_arg, ARRAY_FILTER_USE_KEY ) );
+			ksort( $sent_products );
+			ksort( $our_products );
+			if ( $sent_products === $our_products ) {
+				$first_payment = (float) $tco_args['li_0_price'] + ( isset( $tco_args['li_0_startup_fee'] ) ? (float) $tco_args['li_0_startup_fee'] : 0 );
+				update_pmpro_membership_order_meta( $order->id, 'twocheckout_first_payment', pmpro_round_price_as_string( $first_payment ) );
+			} else {
+				delete_pmpro_membership_order_meta( $order->id, 'twocheckout_first_payment' );
+			}
+
 			///useful for debugging
 			///echo str_replace("&", "&<br />", $ptpStr);
 			///exit;
