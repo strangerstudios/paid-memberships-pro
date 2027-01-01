@@ -883,8 +883,10 @@ if ( class_exists( 'WP_REST_Controller' ) ) {
 		}
 
 		/**
-		 * Delete membership level and remove users from level. (And cancel their subscription.)
+		 * Delete a membership level that has no active members or active subscriptions.
+		 * Past membership history for the level is kept.
 		 * @since 2.3
+		 * @since TBD Refuses with a 409 while the level has active members or active subscriptions.
 		 * Example: https://example.com/wp-json/pmpro/v1/membership_level/
 		 */
 		function pmpro_rest_api_delete_membership_level( $request ) {
@@ -899,10 +901,29 @@ if ( class_exists( 'WP_REST_Controller' ) ) {
 			if ( empty( $id ) ) {
 				return new WP_REST_Response( 'ID not passed through.', 400 );
 			}
-			
-			$level = new PMPro_Membership_Level( $id );
 
-			return new WP_REST_Response( $level->delete(), 200 );
+			$level = new PMPro_Membership_Level( $id );
+			if ( empty( $level->id ) ) {
+				return new WP_REST_Response( 'Membership level not found.', 404 );
+			}
+
+			$active_counts = $level->get_active_counts();
+			if ( ! empty( $active_counts['members'] ) || ! empty( $active_counts['subscriptions'] ) ) {
+				return new WP_REST_Response(
+					sprintf(
+						'This membership level cannot be deleted while it has active members (%1$d) or active subscriptions (%2$d). Move or cancel them first.',
+						$active_counts['members'],
+						$active_counts['subscriptions']
+					),
+					409
+				);
+			}
+
+			if ( ! $level->delete() ) {
+				return new WP_REST_Response( 'Error deleting membership level.', 500 );
+			}
+
+			return new WP_REST_Response( true, 200 );
 		}
 
 		/**

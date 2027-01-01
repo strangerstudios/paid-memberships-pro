@@ -190,50 +190,63 @@ class PMPro_Membership_Level{
      * Delete a membership level and related non-historical records.
      * @since 2.3
      */
-    function delete() {
+	/**
+	 * Count the active members and active subscriptions for this level.
+	 *
+	 * Like the Members List, memberships of users who were deleted from WordPress are not counted.
+	 *
+	 * @since TBD
+	 *
+	 * @return array {
+	 *     @type int|null $members       Number of users with an active membership in this level. Null if they could not be counted.
+	 *     @type int|null $subscriptions Number of active subscriptions for this level. Null if they could not be counted.
+	 * }
+	 */
+	public function get_active_counts() {
+		global $wpdb;
 
-        if ( empty( $this->id ) ) {
-            return false;
-        }
+		$members       = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT( DISTINCT mu.user_id ) FROM $wpdb->pmpro_memberships_users mu INNER JOIN $wpdb->users u ON mu.user_id = u.ID WHERE mu.membership_id = %d AND mu.status = 'active'", $this->id ) );
+		$subscriptions = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $wpdb->pmpro_subscriptions WHERE membership_level_id = %d AND status = 'active'", $this->id ) );
 
-        global $wpdb;
-        $r1 = false; // Remove level.
-        $r2 = false; // Remove related records from level.
-        $r3 = false; // Remove users from level.
+		return array(
+			'members'       => null === $members ? null : (int) $members,
+			'subscriptions' => null === $subscriptions ? null : (int) $subscriptions,
+		);
+	}
 
-        do_action( 'pmpro_delete_membership_level', $this->id );
+	/**
+	 * Delete this membership level.
+	 *
+	 * A level that still has active members or active subscriptions is not deleted.
+	 * Members lose access as soon as their level is gone, so those members need to be
+	 * moved or cancelled first. Past membership history for the level is kept.
+	 *
+	 * To tell a level in use apart from an error, check get_active_counts() first.
+	 *
+	 * @since TBD Refuses to delete a level in use, keeps membership history, and only returns a boolean.
+	 *
+	 * @return bool True if the level was deleted, false otherwise.
+	 */
+	function delete() {
 
-        if ( $wpdb->delete( $wpdb->pmpro_membership_levels, array('id' => $this->id), array('%d') ) ) {
-            $r1 = true;
-        }
+		if ( empty( $this->id ) ) {
+			return false;
+		}
 
-        if ( pmpro_delete_membership_level_relationships( $this->id ) ) {
-            $r2 = true;
-        }
+		// Only continue if we know that both counts are zero.
+		$active_counts = $this->get_active_counts();
+		if ( 0 !== $active_counts['members'] || 0 !== $active_counts['subscriptions'] ) {
+			return false;
+		}
 
-        //Delete the memberships associated with this level - we're not cancelling them though
-        $deleted_membership_users = $wpdb->delete(
-            $wpdb->pmpro_memberships_users,
-            array( 'membership_id' => $this->id ),
-            array( '%d' )
-        );
-        
-        if( $deleted_membership_users !== false ) {
-            $r3 = true;
-        }
+		global $wpdb;
 
-        if ( $r1 == true && $r2 == true && $r3 == true ) {
-            return true;
-        } elseif ( $r1 == true && $r2 == false && $r3 == false ) {
-            return 'Only the level was deleted. Users may still be assigned to this level and related records may remain.';
-        } elseif ( $r1 == false && $r2 == true && $r3 == false ) {
-            return 'Only related records were deleted. Users may still be assigned to this level.';
-        } elseif( $r1 == false && $r2 == false && $r3 == true ) {
-            return 'Only users were removed from this level.';
-        } else {
-            return false;
-        }
+		do_action( 'pmpro_delete_membership_level', $this->id );
 
-    }
+		$relationships_deleted = pmpro_delete_membership_level_relationships( $this->id );
+		$level_deleted         = $wpdb->delete( $wpdb->pmpro_membership_levels, array( 'id' => $this->id ), array( '%d' ) );
+
+		return false !== $relationships_deleted && ! empty( $level_deleted );
+	}
 
 } // end of class
